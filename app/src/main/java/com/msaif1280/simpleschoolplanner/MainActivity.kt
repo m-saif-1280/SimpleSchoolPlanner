@@ -9,8 +9,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.msaif1280.simpleschoolplanner.data.Homework
+import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +25,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SimpleSchoolPlannerTheme {
+                var homework by remember { mutableStateOf(Homework(id = 1, title = "test", subject = "chem")) }
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    HomeworkItem(
+                        homework = homework,
+                        onCheckedChange = { newState -> homework = homework.copy(isDone = newState) },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    SimpleSchoolPlannerTheme {
-        Greeting("Android")
     }
 }
