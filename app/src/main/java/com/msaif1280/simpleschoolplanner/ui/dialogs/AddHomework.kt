@@ -2,54 +2,98 @@ package com.msaif1280.simpleschoolplanner.ui.dialogs
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.TextLayoutInput
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.msaif1280.simpleschoolplanner.data.Homework
 
 @Composable
 fun AddHomeworkDialog(
     onDismissRequest: () -> Unit,
-    onCompleteRequest: (Homework) -> Unit
+    onCompleteRequest: (String, String, Boolean) -> Unit
 ) {
-    var titleInputState = remember { TextFieldState() }
-    var subjInputState = remember { TextFieldState() }
+    val titleInputState = remember { TextFieldState() }
+    val subjInputState = remember { TextFieldState() }
+    var isDoneInputState by remember { mutableStateOf(false) }
+
     Dialog(onDismissRequest) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge
         ) {
-            Icon(
-                imageVector = Icons.Filled.AddCircle,
-                contentDescription = "Add homework icon"
-            )
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.AddCircle,
+                    contentDescription = "Add homework icon"
+                )
 
-            Text(
-                text = "Add homework",
-                style = MaterialTheme.typography.displayLarge,
-            )
+                Text(
+                    text = "Add homework",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
 
-            OutlinedTextField(
-                state = titleInputState,
-                supportingText = { Text("Title") }
-            )
-            OutlinedTextField(
-                state = subjInputState,
-                supportingText = { Text("Subject") }
-            )
+                OutlinedTextField(state = titleInputState, label = { Text("Title") }, lineLimits = TextFieldLineLimits.SingleLine)
+                OutlinedTextField(state = subjInputState, label = { Text("Subject") }, lineLimits = TextFieldLineLimits.SingleLine)
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().toggleable(
+                        value = isDoneInputState,
+                        onValueChange = { isDoneInputState = it },
+                        role = Role.Switch
+                    )
+                ) {
+                    Text("Is it already done?", modifier = Modifier.weight(1f))
+                    Switch(checked = isDoneInputState, onCheckedChange = null)
+                }
+
+                Button(
+                    modifier = Modifier.height(48.dp).fillMaxWidth(),
+                    onClick = {
+                        onCompleteRequest(
+                            titleInputState.text.trim().toString(),
+                            subjInputState.text.trim().toString(),
+                            isDoneInputState
+                        )
+                    },
+                    enabled = (titleInputState.text.isNotBlank() && subjInputState.text.isNotBlank()),
+                    shape = MaterialTheme.shapes.small
+                ) { Text("Confirm") }
+
+                TextButton (
+                    modifier = Modifier.height(48.dp).fillMaxWidth(),
+                    onClick = onDismissRequest,
+                    shape = MaterialTheme.shapes.small
+                ) { Text("Cancel") }
+            }
         }
     }
 }

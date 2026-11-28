@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -37,13 +38,12 @@ class MainActivity : ComponentActivity() {
                     for (i in 1..5) { add(Homework(id = i, title = "Homework #$i", subject = "cs")) }
                 } }
                 var nextId by remember { mutableIntStateOf(5) }
+                var addingNewHomework by remember { mutableStateOf(false) }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     floatingActionButton = {
-                        FloatingActionButton(onClick = {
-                            homeworks.add(Homework(id = ++nextId, title = "From the FAB", subject = "cs"))
-                        }) {
+                        FloatingActionButton(onClick = {addingNewHomework = true}) {
                             Icon(
                                 imageVector = Icons.Filled.Add,
                                 contentDescription = "Add New Task"
@@ -67,7 +67,15 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    AddHomeworkDialog({}, {})
+                    if (addingNewHomework) {
+                        AddHomeworkDialog(
+                            onDismissRequest = {addingNewHomework = false},
+                            onCompleteRequest = { title, subject, isDone ->
+                                homeworks.add(Homework(id = ++nextId, title, subject, isDone))
+                                addingNewHomework = false
+                            }
+                        )
+                    }
                 }
             }
         }
