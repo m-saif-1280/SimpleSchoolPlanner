@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.msaif1280.simpleschoolplanner.data.Homework
 import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
+import com.msaif1280.simpleschoolplanner.ui.dialogs.AddHomeworkDialog
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 
 class MainActivity : ComponentActivity() {
@@ -65,6 +66,8 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
+
+                    AddHomeworkDialog({}, {})
                 }
             }
         }
