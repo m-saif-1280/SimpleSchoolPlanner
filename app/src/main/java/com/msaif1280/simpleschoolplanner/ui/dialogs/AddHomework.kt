@@ -30,15 +30,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.msaif1280.simpleschoolplanner.data.Homework
 
 @Composable
-fun AddHomeworkDialog(
+fun AddOrEditHomeworkDialog(
     onDismissRequest: () -> Unit,
-    onCompleteRequest: (String, String, Boolean) -> Unit
+    onCompleteRequest: (String, String, Boolean) -> Unit,
+    initialHw: Homework? = null
 ) {
-    val titleInputState = remember { TextFieldState() }
-    val subjInputState = remember { TextFieldState() }
-    var isDoneInputState by remember { mutableStateOf(false) }
+    val titleInputState = remember { TextFieldState(initialHw?.title ?: "") }
+    val subjInputState = remember { TextFieldState(initialHw?.subject ?: "") }
+    var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }
 
     Dialog(onDismissRequest) {
         Surface(

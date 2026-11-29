@@ -17,7 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.msaif1280.simpleschoolplanner.ui.dialogs.AddHomeworkDialog
+import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
 import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
                     )
 
                     if (addingNewHomework) {
-                        AddHomeworkDialog(
+                        AddOrEditHomeworkDialog(
                             onDismissRequest = { addingNewHomework = false },
                             onCompleteRequest = { title, subject, isDone ->
                                 hwViewModel.add(title, subject, isDone)
