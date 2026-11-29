@@ -28,9 +28,9 @@ class HomeworkViewModel : ViewModel() {
         _homework.update { list -> list.filterNot { it.id == id } }
     }
 
-    fun edit(id: Int, newHomework: Homework) {
+    fun edit(newHomework: Homework) {
         _homework.update { list ->
-            list.map { if (it.id == id) newHomework.copy(id = id) else it }
+            list.map { if (it.id == newHomework.id) newHomework else it }
         }
     }
 }

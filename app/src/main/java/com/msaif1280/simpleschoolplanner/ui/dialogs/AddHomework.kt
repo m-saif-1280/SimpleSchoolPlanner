@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,15 +31,52 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.msaif1280.simpleschoolplanner.data.Homework
 
 @Composable
-fun AddHomeworkDialog(
+private fun AddHomeworkHeader() {
+    Icon(
+        imageVector = Icons.Filled.AddCircle,
+        contentDescription = "Add homework icon"
+    )
+
+    Text(
+        text = "Add homework",
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.SemiBold
+    )
+}
+
+@Composable
+private fun EditHomeworkHeader() {
+    Icon(
+        imageVector = Icons.Default.Edit,
+        contentDescription = "Edit homework icon"
+    )
+
+    Text(
+        text = "Edit homework",
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.SemiBold
+    )
+}
+
+/**
+ * Dialog for adding and editing homework
+ *
+ * @param onDismissRequest When dialog is dismissed or user clicks 'Cancel'
+ * @param onCompleteRequest When 'Confirm' is clicked
+ * @param initialHw Non-null value means editing old homework; null means creating new homework
+ */
+@Composable
+fun AddOrEditHomeworkDialog(
     onDismissRequest: () -> Unit,
-    onCompleteRequest: (String, String, Boolean) -> Unit
+    onCompleteRequest: (String, String, Boolean) -> Unit,
+    initialHw: Homework? = null
 ) {
-    val titleInputState = remember { TextFieldState() }
-    val subjInputState = remember { TextFieldState() }
-    var isDoneInputState by remember { mutableStateOf(false) }
+    val titleInputState = remember { TextFieldState(initialHw?.title ?: "") }
+    val subjInputState = remember { TextFieldState(initialHw?.subject ?: "") }
+    var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }
 
     Dialog(onDismissRequest) {
         Surface(
@@ -49,16 +87,7 @@ fun AddHomeworkDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    imageVector = Icons.Filled.AddCircle,
-                    contentDescription = "Add homework icon"
-                )
-
-                Text(
-                    text = "Add homework",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
+                if (initialHw == null) AddHomeworkHeader() else EditHomeworkHeader()
 
                 OutlinedTextField(state = titleInputState, label = { Text("Title") }, lineLimits = TextFieldLineLimits.SingleLine)
                 OutlinedTextField(state = subjInputState, label = { Text("Subject") }, lineLimits = TextFieldLineLimits.SingleLine)
