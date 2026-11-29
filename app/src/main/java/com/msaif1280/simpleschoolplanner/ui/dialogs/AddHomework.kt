@@ -61,6 +61,13 @@ private fun EditHomeworkHeader() {
     )
 }
 
+/**
+ * Dialog for adding and editing homework
+ *
+ * @param onDismissRequest When dialog is dismissed or user clicks 'Cancel'
+ * @param onCompleteRequest When 'Confirm' is clicked
+ * @param initialHw Non-null value means editing old homework; null means creating new homework
+ */
 @Composable
 fun AddOrEditHomeworkDialog(
     onDismissRequest: () -> Unit,
