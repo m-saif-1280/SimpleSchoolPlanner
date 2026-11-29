@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.msaif1280.simpleschoolplanner.data.Homework
@@ -27,6 +28,13 @@ fun HomeworkItem(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strikethrough = if (homework.isDone) TextDecoration.LineThrough else null
+    val textColor = if (homework.isDone) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium) {
         Row(
             modifier = modifier
@@ -41,7 +49,7 @@ fun HomeworkItem(
             Checkbox(checked = homework.isDone, onCheckedChange = null)
             Spacer(Modifier.width(16.dp))
             Column {
-                Text(homework.title)
+                Text(homework.title, textDecoration = strikethrough, color = textColor)
                 Text("Subject: ${homework.subject}", style = MaterialTheme.typography.bodySmall)
                 if (BuildConfig.DEBUG) { Text("Debug: id=${homework.id}", style = MaterialTheme.typography.bodySmall) }
             }
