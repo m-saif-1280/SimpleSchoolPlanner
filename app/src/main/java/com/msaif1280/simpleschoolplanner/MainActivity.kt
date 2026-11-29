@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
                         AddOrEditHomeworkDialog(
                             onDismissRequest = { selectedHwForEdit = null },
                             onCompleteRequest = { title, subject, isDone ->
-                                hwViewModel.edit(editedHw.id, editedHw.copy(
+                                hwViewModel.edit(editedHw.copy(
                                     title = title, subject = subject, isDone = isDone
                                 ))
                                 selectedHwForEdit = null
