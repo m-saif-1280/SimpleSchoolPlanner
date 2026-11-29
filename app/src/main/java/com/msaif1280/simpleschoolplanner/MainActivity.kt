@@ -5,12 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -21,10 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddHomeworkDialog
+import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 import kotlin.getValue
@@ -50,25 +44,14 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { innerPadding ->
-                    val homeworks by hwViewModel.homework.collectAsStateWithLifecycle()
-                    LazyColumn(
+                    MainPage(
                         modifier = Modifier.padding(innerPadding),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        items(items = homeworks, key = { it.id }) { hw ->
-                            HomeworkItem(
-                                homework = hw,
-                                onCheckedChange = { newIsDone ->
-                                    hwViewModel.toggleDone(hw.id, newIsDone)
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
+                        hwViewModel = hwViewModel
+                    )
 
                     if (addingNewHomework) {
                         AddHomeworkDialog(
-                            onDismissRequest = {addingNewHomework = false},
+                            onDismissRequest = { addingNewHomework = false },
                             onCompleteRequest = { title, subject, isDone ->
                                 hwViewModel.add(title, subject, isDone)
                                 addingNewHomework = false
