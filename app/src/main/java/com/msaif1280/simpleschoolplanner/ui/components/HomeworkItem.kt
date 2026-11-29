@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.msaif1280.simpleschoolplanner.data.Homework
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
+import com.msaif1280.simpleschoolplanner.BuildConfig
 
 @Composable
 fun HomeworkItem(
@@ -26,7 +27,7 @@ fun HomeworkItem(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium) {
         Row(
             modifier = modifier
                 .combinedClickable(
@@ -42,7 +43,7 @@ fun HomeworkItem(
             Column {
                 Text(homework.title)
                 Text("Subject: ${homework.subject}", style = MaterialTheme.typography.bodySmall)
-                Text("Debug: id=${homework.id}", style = MaterialTheme.typography.bodySmall)
+                if (BuildConfig.DEBUG) { Text("Debug: id=${homework.id}", style = MaterialTheme.typography.bodySmall) }
             }
         }
     }
