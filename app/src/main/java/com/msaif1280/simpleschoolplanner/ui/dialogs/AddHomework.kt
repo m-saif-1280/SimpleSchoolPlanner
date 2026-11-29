@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +34,34 @@ import androidx.compose.ui.window.Dialog
 import com.msaif1280.simpleschoolplanner.data.Homework
 
 @Composable
+private fun AddHomeworkHeader() {
+    Icon(
+        imageVector = Icons.Filled.AddCircle,
+        contentDescription = "Add homework icon"
+    )
+
+    Text(
+        text = "Add homework",
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.SemiBold
+    )
+}
+
+@Composable
+private fun EditHomeworkHeader() {
+    Icon(
+        imageVector = Icons.Default.Edit,
+        contentDescription = "Edit homework icon"
+    )
+
+    Text(
+        text = "Edit homework",
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.SemiBold
+    )
+}
+
+@Composable
 fun AddOrEditHomeworkDialog(
     onDismissRequest: () -> Unit,
     onCompleteRequest: (String, String, Boolean) -> Unit,
@@ -51,16 +80,7 @@ fun AddOrEditHomeworkDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    imageVector = Icons.Filled.AddCircle,
-                    contentDescription = "Add homework icon"
-                )
-
-                Text(
-                    text = "Add homework",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
+                if (initialHw == null) AddHomeworkHeader() else EditHomeworkHeader()
 
                 OutlinedTextField(state = titleInputState, label = { Text("Title") }, lineLimits = TextFieldLineLimits.SingleLine)
                 OutlinedTextField(state = subjInputState, label = { Text("Subject") }, lineLimits = TextFieldLineLimits.SingleLine)
