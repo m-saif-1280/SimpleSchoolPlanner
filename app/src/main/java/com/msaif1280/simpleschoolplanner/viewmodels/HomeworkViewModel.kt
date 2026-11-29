@@ -13,14 +13,14 @@ class HomeworkViewModel : ViewModel() {
 
     private var nextId = 1
 
-    fun add(title: String, subject: String) {
+    fun add(title: String, subject: String, isDone: Boolean = false) {
         val id = nextId++
-        _homework.update { it + Homework(id = id, title = title, subject = subject) }
+        _homework.update { it + Homework(id, title, subject, isDone) }
     }
 
-    fun toggleDone(id: Int) {
+    fun toggleDone(id: Int, newIsDone: Boolean) {
         _homework.update { list ->
-            list.map { if (it.id == id) it.copy(isDone = !it.isDone) else it }
+            list.map { if (it.id == id) it.copy(isDone = newIsDone) else it }
         }
     }
 
@@ -30,7 +30,7 @@ class HomeworkViewModel : ViewModel() {
 
     fun edit(id: Int, newHomework: Homework) {
         _homework.update { list ->
-            list.map { if (it.id == id) newHomework else it }
+            list.map { if (it.id == id) newHomework.copy(id = id) else it }
         }
     }
 }

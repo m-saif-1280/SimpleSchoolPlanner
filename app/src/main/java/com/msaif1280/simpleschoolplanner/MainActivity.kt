@@ -58,8 +58,8 @@ class MainActivity : ComponentActivity() {
                         items(items = homeworks, key = { it.id }) { hw ->
                             HomeworkItem(
                                 homework = hw,
-                                onCheckedChange = {
-                                    hwViewModel.toggleDone(hw.id)
+                                onCheckedChange = { newIsDone ->
+                                    hwViewModel.toggleDone(hw.id, newIsDone)
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -69,8 +69,8 @@ class MainActivity : ComponentActivity() {
                     if (addingNewHomework) {
                         AddHomeworkDialog(
                             onDismissRequest = {addingNewHomework = false},
-                            onCompleteRequest = { title, subject, _ ->
-                                hwViewModel.add(title, subject)
+                            onCompleteRequest = { title, subject, isDone ->
+                                hwViewModel.add(title, subject, isDone)
                                 addingNewHomework = false
                             }
                         )
