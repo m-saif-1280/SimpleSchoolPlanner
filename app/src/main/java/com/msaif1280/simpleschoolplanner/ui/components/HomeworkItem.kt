@@ -4,6 +4,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
@@ -27,11 +28,13 @@ fun HomeworkItem(
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
-            modifier = modifier.combinedClickable(
-                onClick = { onSingleClick(!homework.isDone) },
-                onLongClick = onLongClick,
-                role = Role.Checkbox
-            ),
+            modifier = modifier
+                .combinedClickable(
+                    onClick = { onSingleClick(!homework.isDone) },
+                    onLongClick = onLongClick,
+                    role = Role.Checkbox
+                )
+                .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(checked = homework.isDone, onCheckedChange = null)
