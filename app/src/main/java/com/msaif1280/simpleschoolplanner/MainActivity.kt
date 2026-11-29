@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,28 +17,26 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.msaif1280.simpleschoolplanner.data.Homework
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddHomeworkDialog
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
+import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
+import kotlin.getValue
 
 class MainActivity : ComponentActivity() {
+    private val hwViewModel: HomeworkViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             SimpleSchoolPlannerTheme {
-                val homeworks = remember { mutableStateListOf<Homework>().apply {
-                    for (i in 1..5) { add(Homework(id = i, title = "Homework #$i", subject = "cs")) }
-                } }
-                var nextId by remember { mutableIntStateOf(5) }
                 var addingNewHomework by remember { mutableStateOf(false) }
 
                 Scaffold(
@@ -51,16 +50,16 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { innerPadding ->
+                    val homeworks by hwViewModel.homework.collectAsStateWithLifecycle()
                     LazyColumn(
                         modifier = Modifier.padding(innerPadding),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        items(homeworks, key = { it.id }) { hw ->
+                        items(items = homeworks, key = { it.id }) { hw ->
                             HomeworkItem(
                                 homework = hw,
-                                onCheckedChange = { newIsDone ->
-                                    val i = homeworks.indexOfFirst { it.id == hw.id }
-                                    homeworks[i] = homeworks[i].copy(isDone = newIsDone)
+                                onCheckedChange = {
+                                    hwViewModel.toggleDone(hw.id)
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -70,8 +69,8 @@ class MainActivity : ComponentActivity() {
                     if (addingNewHomework) {
                         AddHomeworkDialog(
                             onDismissRequest = {addingNewHomework = false},
-                            onCompleteRequest = { title, subject, isDone ->
-                                homeworks.add(Homework(id = ++nextId, title, subject, isDone))
+                            onCompleteRequest = { title, subject, _ ->
+                                hwViewModel.add(title, subject)
                                 addingNewHomework = false
                             }
                         )
