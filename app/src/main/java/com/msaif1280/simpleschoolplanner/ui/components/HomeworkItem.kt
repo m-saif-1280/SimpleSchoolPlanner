@@ -1,13 +1,10 @@
 package com.msaif1280.simpleschoolplanner.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
@@ -24,13 +21,14 @@ import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 @Composable
 fun HomeworkItem(
     homework: Homework,
-    onCheckedChange: (Boolean) -> Unit,
+    onSingleClick: (Boolean) -> Unit,
+    onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.toggleable(
-            value = homework.isDone,
-            onValueChange = onCheckedChange,
+        modifier = modifier.combinedClickable(
+            onClick = { onSingleClick(!homework.isDone) },
+            onLongClick = onLongClick,
             role = Role.Checkbox
         ),
         verticalAlignment = Alignment.CenterVertically,
@@ -54,7 +52,7 @@ fun PreviewHomeworkItem() {
                 for (i in 1..10) {
                     HomeworkItem(
                         Homework(id = i, title = "Homework #$i", subject = "Test", isDone = i % 2 == 0),
-                        onCheckedChange = {}
+                        onSingleClick = {}, onLongClick = {}
                     )
                 }
             }

@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.msaif1280.simpleschoolplanner.data.Homework
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
 import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SimpleSchoolPlannerTheme {
                 var addingNewHomework by remember { mutableStateOf(false) }
+                var selectedHwForEdit: Homework? by remember { mutableStateOf(null) }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -46,9 +48,11 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     MainPage(
                         modifier = Modifier.padding(innerPadding),
-                        hwViewModel = hwViewModel
+                        hwViewModel = hwViewModel,
+                        onHomeworkItemLongClick = { selectedHwForEdit = it }
                     )
 
+                    val editedHw = selectedHwForEdit
                     if (addingNewHomework) {
                         AddOrEditHomeworkDialog(
                             onDismissRequest = { addingNewHomework = false },
@@ -56,6 +60,17 @@ class MainActivity : ComponentActivity() {
                                 hwViewModel.add(title, subject, isDone)
                                 addingNewHomework = false
                             }
+                        )
+                    } else if (editedHw != null) {
+                        AddOrEditHomeworkDialog(
+                            onDismissRequest = { selectedHwForEdit = null },
+                            onCompleteRequest = { title, subject, isDone ->
+                                hwViewModel.edit(editedHw.id, editedHw.copy(
+                                    title = title, subject = subject, isDone = isDone
+                                ))
+                                selectedHwForEdit = null
+                            },
+                            initialHw = editedHw
                         )
                     }
                 }
