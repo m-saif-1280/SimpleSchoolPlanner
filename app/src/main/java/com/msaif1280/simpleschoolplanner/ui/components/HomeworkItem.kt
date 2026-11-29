@@ -25,20 +25,22 @@ fun HomeworkItem(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier.combinedClickable(
-            onClick = { onSingleClick(!homework.isDone) },
-            onLongClick = onLongClick,
-            role = Role.Checkbox
-        ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(checked = homework.isDone, onCheckedChange = null)
-        Spacer(Modifier.width(16.dp))
-        Column {
-            Text(homework.title)
-            Text("Subject: ${homework.subject}", style = MaterialTheme.typography.bodySmall)
-            Text("Debug: id=${homework.id}", style = MaterialTheme.typography.bodySmall)
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        Row(
+            modifier = modifier.combinedClickable(
+                onClick = { onSingleClick(!homework.isDone) },
+                onLongClick = onLongClick,
+                role = Role.Checkbox
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(checked = homework.isDone, onCheckedChange = null)
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text(homework.title)
+                Text("Subject: ${homework.subject}", style = MaterialTheme.typography.bodySmall)
+                Text("Debug: id=${homework.id}", style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
