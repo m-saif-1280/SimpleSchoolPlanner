@@ -11,12 +11,15 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.msaif1280.simpleschoolplanner.data.Homework
+import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 
 @Composable
 fun HomeworkItem(
@@ -38,6 +41,23 @@ fun HomeworkItem(
             Text(homework.title)
             Text("Subject: ${homework.subject}", style = MaterialTheme.typography.bodySmall)
             Text("Debug: id=${homework.id}", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Preview(name = "Homework Item Preview")
+@Composable
+fun PreviewHomeworkItem() {
+    SimpleSchoolPlannerTheme {
+        Surface {
+            Column {
+                for (i in 1..10) {
+                    HomeworkItem(
+                        Homework(id = i, title = "Homework #$i", subject = "Test", isDone = i % 2 == 0),
+                        onCheckedChange = {}
+                    )
+                }
+            }
         }
     }
 }
