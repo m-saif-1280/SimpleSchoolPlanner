@@ -34,7 +34,6 @@ import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 import kotlin.getValue
 import kotlin.random.Random
-import kotlin.random.nextInt
 
 class MainActivity : ComponentActivity() {
     private val hwViewModel: HomeworkViewModel by viewModels()
