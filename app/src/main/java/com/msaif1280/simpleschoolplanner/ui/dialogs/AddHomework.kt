@@ -102,16 +102,20 @@ fun AddOrEditHomeworkDialog(
                 )
                 SubjectPicker(selectedId = selectedSubjectId, onSelected = { selectedSubjectId = it })
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().toggleable(
-                        value = isDoneInputState,
-                        onValueChange = { isDoneInputState = it },
-                        role = Role.Switch
-                    )
-                ) {
-                    Text("Is it already done?", modifier = Modifier.weight(1f))
-                    Switch(checked = isDoneInputState, onCheckedChange = null)
+                if (selectedTaskType != TaskType.Exam) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = isDoneInputState,
+                                onValueChange = { isDoneInputState = it },
+                                role = Role.Switch
+                            )
+                    ) {
+                        Text("Is it already done?", modifier = Modifier.weight(1f))
+                        Switch(checked = isDoneInputState, onCheckedChange = null)
+                    }
                 }
 
                 Text("Task type: ")
@@ -126,7 +130,9 @@ fun AddOrEditHomeworkDialog(
                 }
 
                 Button(
-                    modifier = Modifier.height(48.dp).fillMaxWidth(),
+                    modifier = Modifier
+                        .height(48.dp)
+                        .fillMaxWidth(),
                     onClick = {
                         onCompleteRequest(
                             titleInputState.text.trim().toString(),
@@ -140,7 +146,9 @@ fun AddOrEditHomeworkDialog(
                 ) { Text("Confirm") }
 
                 TextButton (
-                    modifier = Modifier.height(48.dp).fillMaxWidth(),
+                    modifier = Modifier
+                        .height(48.dp)
+                        .fillMaxWidth(),
                     onClick = onDismissRequest,
                     shape = MaterialTheme.shapes.small
                 ) { Text("Cancel") }
