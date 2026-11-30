@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.msaif1280.simpleschoolplanner.data.Homework
+import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.ui.components.SubjectPicker
 
 @Composable
@@ -73,7 +73,7 @@ private fun EditHomeworkHeader() {
 fun AddOrEditHomeworkDialog(
     onDismissRequest: () -> Unit,
     onCompleteRequest: (String, Int?, Boolean) -> Unit,
-    initialHw: Homework? = null
+    initialHw: Task? = null
 ) {
     val titleInputState = remember { TextFieldState(initialHw?.title ?: "") }
     var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }

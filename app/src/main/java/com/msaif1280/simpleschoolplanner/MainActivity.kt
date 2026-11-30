@@ -27,7 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.msaif1280.simpleschoolplanner.data.Homework
+import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
 import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SimpleSchoolPlannerTheme {
                 var addingNewHomework by remember { mutableStateOf(false) }
-                var selectedHwForEdit: Homework? by remember { mutableStateOf(null) }
+                var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
 
                 Scaffold(
                     topBar = { TopAppBar(

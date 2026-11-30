@@ -1,6 +1,6 @@
 package com.msaif1280.simpleschoolplanner.data
 
-data class Homework(
+data class Task(
     val id: Int,
     val title: String,
     val subjectId: Int?,

@@ -28,14 +28,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.msaif1280.simpleschoolplanner.data.Homework
+import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 
 @Composable
 fun MainPage(
     modifier: Modifier = Modifier,
-    onHomeworkItemLongClick: (Homework) -> Unit,
+    onHomeworkItemLongClick: (Task) -> Unit,
     hwViewModel: HomeworkViewModel = viewModel(),
 ) {
     val homeworks by hwViewModel.homework.collectAsStateWithLifecycle()
