@@ -33,6 +33,8 @@ import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 import kotlin.getValue
+import kotlin.random.Random
+import kotlin.random.nextInt
 
 class MainActivity : ComponentActivity() {
     private val hwViewModel: HomeworkViewModel by viewModels()
@@ -59,7 +61,12 @@ class MainActivity : ComponentActivity() {
                             if (BuildConfig.DEBUG) {
                                 SmallFloatingActionButton(
                                     onClick = {
-                                        hwViewModel.add(title = "Test homework", subjectId = 1)
+                                        hwViewModel.add(
+                                            title = "Test homework",
+                                            subjectId = Random
+                                                .nextInt(0, 6)
+                                                .takeUnless { it == 0 }
+                                        )
                                     },
                                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                                 ) {
