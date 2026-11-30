@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
                             if (BuildConfig.DEBUG) {
                                 SmallFloatingActionButton(
                                     onClick = {
-                                        hwViewModel.add(title = "Test homework", subject = "test")
+                                        hwViewModel.add(title = "Test homework", subjectId = 1)
                                     },
                                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                                 ) {
@@ -89,17 +89,17 @@ class MainActivity : ComponentActivity() {
                     if (addingNewHomework) {
                         AddOrEditHomeworkDialog(
                             onDismissRequest = { addingNewHomework = false },
-                            onCompleteRequest = { title, subject, isDone ->
-                                hwViewModel.add(title, subject, isDone)
+                            onCompleteRequest = { title, subjectId, isDone ->
+                                hwViewModel.add(title, subjectId, isDone)
                                 addingNewHomework = false
                             }
                         )
                     } else if (editedHw != null) {
                         AddOrEditHomeworkDialog(
                             onDismissRequest = { selectedHwForEdit = null },
-                            onCompleteRequest = { title, subject, isDone ->
+                            onCompleteRequest = { title, subjectId, isDone ->
                                 hwViewModel.edit(editedHw.copy(
-                                    title = title, subject = subject, isDone = isDone
+                                    title = title, subjectId = subjectId, isDone = isDone
                                 ))
                                 selectedHwForEdit = null
                             },

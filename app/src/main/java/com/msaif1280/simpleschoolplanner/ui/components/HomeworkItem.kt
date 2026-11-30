@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.msaif1280.simpleschoolplanner.data.Homework
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.BuildConfig
+import com.msaif1280.simpleschoolplanner.data.Subject
 
 @Composable
 fun HomeworkItem(
@@ -50,7 +51,12 @@ fun HomeworkItem(
             Spacer(Modifier.width(16.dp))
             Column {
                 Text(homework.title, textDecoration = strikethrough, color = textColor)
-                Text("Subject: ${homework.subject}", style = MaterialTheme.typography.bodySmall)
+                if (homework.subjectId != null) {
+                    Text(
+                        "Subject: ${Subject.subjects[homework.subjectId - 1].name}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
                 if (BuildConfig.DEBUG) { Text("Debug: id=${homework.id}", style = MaterialTheme.typography.bodySmall) }
             }
         }
@@ -64,8 +70,9 @@ fun PreviewHomeworkItem() {
         Surface {
             Column {
                 for (i in 1..10) {
+                    val subjectId = if (i % 5 == 0) null else (i % 5) + 1
                     HomeworkItem(
-                        Homework(id = i, title = "Homework #$i", subject = "Test", isDone = i % 2 == 0),
+                        Homework(id = i, title = "Homework #$i", subjectId, isDone = i % 2 == 0),
                         onSingleClick = {}, onLongClick = {}
                     )
                 }

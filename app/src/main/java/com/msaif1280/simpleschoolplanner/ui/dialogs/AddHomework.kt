@@ -71,11 +71,10 @@ private fun EditHomeworkHeader() {
 @Composable
 fun AddOrEditHomeworkDialog(
     onDismissRequest: () -> Unit,
-    onCompleteRequest: (String, String, Boolean) -> Unit,
+    onCompleteRequest: (String, Int?, Boolean) -> Unit,
     initialHw: Homework? = null
 ) {
     val titleInputState = remember { TextFieldState(initialHw?.title ?: "") }
-    val subjInputState = remember { TextFieldState(initialHw?.subject ?: "") }
     var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }
 
     Dialog(onDismissRequest) {
@@ -90,7 +89,6 @@ fun AddOrEditHomeworkDialog(
                 if (initialHw == null) AddHomeworkHeader() else EditHomeworkHeader()
 
                 OutlinedTextField(state = titleInputState, label = { Text("Title") }, lineLimits = TextFieldLineLimits.SingleLine)
-                OutlinedTextField(state = subjInputState, label = { Text("Subject") }, lineLimits = TextFieldLineLimits.SingleLine)
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -109,11 +107,11 @@ fun AddOrEditHomeworkDialog(
                     onClick = {
                         onCompleteRequest(
                             titleInputState.text.trim().toString(),
-                            subjInputState.text.trim().toString(),
+                            1,
                             isDoneInputState
                         )
                     },
-                    enabled = (titleInputState.text.isNotBlank() && subjInputState.text.isNotBlank()),
+                    enabled = titleInputState.text.isNotBlank(),
                     shape = MaterialTheme.shapes.small
                 ) { Text("Confirm") }
 
