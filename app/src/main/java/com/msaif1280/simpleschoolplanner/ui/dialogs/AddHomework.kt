@@ -114,6 +114,7 @@ fun AddOrEditHomeworkDialog(
                     Switch(checked = isDoneInputState, onCheckedChange = null)
                 }
 
+                Text("Task type: ")
                 SingleChoiceSegmentedButtonRow {
                     TaskType.entries.forEachIndexed { index, type ->
                         SegmentedButton(
