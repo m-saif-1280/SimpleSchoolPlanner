@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.msaif1280.simpleschoolplanner.data.Homework
+import com.msaif1280.simpleschoolplanner.ui.components.SubjectPicker
 
 @Composable
 private fun AddHomeworkHeader() {
@@ -76,7 +77,7 @@ fun AddOrEditHomeworkDialog(
 ) {
     val titleInputState = remember { TextFieldState(initialHw?.title ?: "") }
     var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }
-    val originalSubjectId = if (initialHw == null) 1 else initialHw.subjectId
+    var selectedSubjectId by remember { mutableStateOf(initialHw?.subjectId) }
 
     Dialog(onDismissRequest) {
         Surface(
@@ -90,6 +91,7 @@ fun AddOrEditHomeworkDialog(
                 if (initialHw == null) AddHomeworkHeader() else EditHomeworkHeader()
 
                 OutlinedTextField(state = titleInputState, label = { Text("Title") }, lineLimits = TextFieldLineLimits.SingleLine)
+                SubjectPicker(selectedId = selectedSubjectId, onSelected = { selectedSubjectId = it })
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -108,7 +110,7 @@ fun AddOrEditHomeworkDialog(
                     onClick = {
                         onCompleteRequest(
                             titleInputState.text.trim().toString(),
-                            originalSubjectId,
+                            selectedSubjectId,
                             isDoneInputState
                         )
                     },
