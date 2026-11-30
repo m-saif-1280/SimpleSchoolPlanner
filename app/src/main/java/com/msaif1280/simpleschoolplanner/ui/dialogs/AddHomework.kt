@@ -76,6 +76,7 @@ fun AddOrEditHomeworkDialog(
 ) {
     val titleInputState = remember { TextFieldState(initialHw?.title ?: "") }
     var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }
+    val originalSubjectId = if (initialHw == null) 1 else initialHw.subjectId
 
     Dialog(onDismissRequest) {
         Surface(
@@ -107,7 +108,7 @@ fun AddOrEditHomeworkDialog(
                     onClick = {
                         onCompleteRequest(
                             titleInputState.text.trim().toString(),
-                            1,
+                            originalSubjectId,
                             isDoneInputState
                         )
                     },
