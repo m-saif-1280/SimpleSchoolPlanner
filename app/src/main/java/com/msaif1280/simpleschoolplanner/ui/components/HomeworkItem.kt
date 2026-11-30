@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,6 +30,7 @@ import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.BuildConfig
 import com.msaif1280.simpleschoolplanner.data.Subject
+import com.msaif1280.simpleschoolplanner.data.TaskType
 
 @Composable
 fun HomeworkItem(
@@ -42,19 +46,24 @@ fun HomeworkItem(
         MaterialTheme.colorScheme.onSurface
     }
     val hwSubject = Subject.find(homework.subjectId)
+    val completable = homework.taskType != TaskType.Exam
 
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium) {
         Column(
             modifier = modifier
                 .combinedClickable(
-                    onClick = { onSingleClick(!homework.isDone) },
+                    onClick = { if (completable) onSingleClick(!homework.isDone) },
                     onLongClick = onLongClick,
                     role = Role.Checkbox
                 )
                 .padding(12.dp),
         ) {
             Row {
-                Checkbox(checked = homework.isDone, onCheckedChange = null, modifier = Modifier.padding(top = 4.dp))
+                if (completable)
+                    Checkbox(checked = homework.isDone, onCheckedChange = null, modifier = Modifier.padding(top = 4.dp))
+                else
+                    Icon(Icons.Filled.DateRange, contentDescription = "Exam icon")
+
                 Spacer(Modifier.width(12.dp))
                 Text(homework.title, textDecoration = strikethrough, color = textColor)
             }
