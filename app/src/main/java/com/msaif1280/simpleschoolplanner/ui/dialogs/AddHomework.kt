@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.msaif1280.simpleschoolplanner.data.Task
+import com.msaif1280.simpleschoolplanner.data.TaskType
 import com.msaif1280.simpleschoolplanner.ui.components.SubjectPicker
 
 @Composable
@@ -49,14 +50,14 @@ private fun AddHomeworkHeader() {
 }
 
 @Composable
-private fun EditHomeworkHeader() {
+private fun EditHomeworkHeader(taskType: TaskType) {
     Icon(
         imageVector = Icons.Default.Edit,
         contentDescription = "Edit homework icon"
     )
 
     Text(
-        text = "Edit homework",
+        text = "Edit ${taskType.toString().lowercase()}",
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.SemiBold
     )
@@ -88,9 +89,13 @@ fun AddOrEditHomeworkDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (initialHw == null) AddHomeworkHeader() else EditHomeworkHeader()
+                if (initialHw == null) AddHomeworkHeader() else EditHomeworkHeader(initialHw.taskType)
 
-                OutlinedTextField(state = titleInputState, label = { Text("Title") }, lineLimits = TextFieldLineLimits.SingleLine)
+                OutlinedTextField(
+                    state = titleInputState,
+                    label = { Text("Title") },
+                    lineLimits = TextFieldLineLimits.SingleLine
+                )
                 SubjectPicker(selectedId = selectedSubjectId, onSelected = { selectedSubjectId = it })
 
                 Row(
