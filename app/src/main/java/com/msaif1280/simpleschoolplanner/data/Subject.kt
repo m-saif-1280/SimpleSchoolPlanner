@@ -16,5 +16,7 @@ data class Subject(
             Subject(id = 4, name = "Science", color = Color(0xFF00563B)),
             Subject(id = 5, name = "Sports", color = Color(0xFF848484))
         )
+
+        fun find(id: Int?): Subject? = subjects.find { it.id == id }
     }
 }

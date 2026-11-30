@@ -35,6 +35,7 @@ fun HomeworkItem(
     } else {
         MaterialTheme.colorScheme.onSurface
     }
+    val hwSubject = Subject.find(homework.subjectId)
 
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium) {
         Row(
@@ -51,9 +52,9 @@ fun HomeworkItem(
             Spacer(Modifier.width(16.dp))
             Column {
                 Text(homework.title, textDecoration = strikethrough, color = textColor)
-                if (homework.subjectId != null) {
+                if (hwSubject != null) {
                     Text(
-                        "Subject: ${Subject.subjects[homework.subjectId - 1].name}",
+                        "Subject: ${hwSubject.name}",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -70,7 +71,7 @@ fun PreviewHomeworkItem() {
         Surface {
             Column {
                 for (i in 1..10) {
-                    val subjectId = if (i % 5 == 0) null else (i % 5) + 1
+                    val subjectId = if (i % 5 == 0) null else i % 5
                     HomeworkItem(
                         Homework(id = i, title = "Homework #$i", subjectId, isDone = i % 2 == 0),
                         onSingleClick = {}, onLongClick = {}
