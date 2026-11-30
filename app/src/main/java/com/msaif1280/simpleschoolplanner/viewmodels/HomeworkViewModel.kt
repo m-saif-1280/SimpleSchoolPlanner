@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.msaif1280.simpleschoolplanner.data.Task
+import com.msaif1280.simpleschoolplanner.data.TaskType
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -13,9 +14,9 @@ class HomeworkViewModel : ViewModel() {
 
     private var nextId = 1
 
-    fun add(title: String, subjectId: Int?, isDone: Boolean = false) {
+    fun add(title: String, subjectId: Int?, isDone: Boolean = false, taskType: TaskType = TaskType.Homework) {
         val id = nextId++
-        _homework.update { it + Task(id, title, subjectId, isDone) }
+        _homework.update { it + Task(id, title, subjectId, isDone, taskType) }
     }
 
     fun toggleDone(id: Int, newIsDone: Boolean) {

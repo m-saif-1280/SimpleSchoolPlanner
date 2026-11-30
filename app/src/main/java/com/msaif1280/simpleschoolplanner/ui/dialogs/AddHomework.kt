@@ -17,6 +17,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
@@ -73,12 +76,13 @@ private fun EditHomeworkHeader(taskType: TaskType) {
 @Composable
 fun AddOrEditHomeworkDialog(
     onDismissRequest: () -> Unit,
-    onCompleteRequest: (String, Int?, Boolean) -> Unit,
+    onCompleteRequest: (String, Int?, Boolean, TaskType) -> Unit,
     initialHw: Task? = null
 ) {
     val titleInputState = remember { TextFieldState(initialHw?.title ?: "") }
     var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }
     var selectedSubjectId by remember { mutableStateOf(initialHw?.subjectId) }
+    var selectedTaskType by remember { mutableStateOf(initialHw?.taskType ?: TaskType.Homework) }
 
     Dialog(onDismissRequest) {
         Surface(
@@ -110,13 +114,24 @@ fun AddOrEditHomeworkDialog(
                     Switch(checked = isDoneInputState, onCheckedChange = null)
                 }
 
+                SingleChoiceSegmentedButtonRow {
+                    TaskType.entries.forEachIndexed { index, type ->
+                        SegmentedButton(
+                            selected = selectedTaskType == type,
+                            onClick = { selectedTaskType = type },
+                            shape = SegmentedButtonDefaults.itemShape(index, TaskType.entries.size)
+                        ) { Text(type.name) }
+                    }
+                }
+
                 Button(
                     modifier = Modifier.height(48.dp).fillMaxWidth(),
                     onClick = {
                         onCompleteRequest(
                             titleInputState.text.trim().toString(),
                             selectedSubjectId,
-                            isDoneInputState
+                            isDoneInputState,
+                            selectedTaskType
                         )
                     },
                     enabled = titleInputState.text.isNotBlank(),
