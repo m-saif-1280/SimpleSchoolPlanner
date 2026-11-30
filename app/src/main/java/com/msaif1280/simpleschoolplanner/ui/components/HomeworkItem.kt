@@ -39,14 +39,14 @@ fun HomeworkItem(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val strikethrough = if (homework.isDone) TextDecoration.LineThrough else null
-    val textColor = if (homework.isDone) {
+    val completable = homework.taskType != TaskType.Exam
+    val strikethrough = if (completable && homework.isDone) TextDecoration.LineThrough else null
+    val textColor = if (completable && homework.isDone) {
         MaterialTheme.colorScheme.onSurfaceVariant
     } else {
         MaterialTheme.colorScheme.onSurface
     }
     val hwSubject = Subject.find(homework.subjectId)
-    val completable = homework.taskType != TaskType.Exam
 
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium) {
         Column(
