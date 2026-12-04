@@ -13,3 +13,11 @@ fun Long.toDisplayDate(): String {
             .toLocalDate()
             .format(dueDateFormatter)
 }
+
+fun LocalDate.toEpochMillis(): Long {
+    return this
+        .atTime(23, 59, 59)
+        .atZone(ZoneId.systemDefault())
+        .toInstant()
+        .toEpochMilli()
+}
