@@ -12,17 +12,21 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
@@ -44,7 +48,6 @@ import com.msaif1280.simpleschoolplanner.ui.components.SubjectPicker
 import com.msaif1280.simpleschoolplanner.util.toDisplayDate
 import com.msaif1280.simpleschoolplanner.util.toEpochMillis
 import com.msaif1280.simpleschoolplanner.util.toLocalDateUTC
-
 @Composable
 private fun AddHomeworkHeader() {
     Icon(
@@ -138,9 +141,17 @@ fun AddOrEditHomeworkDialog(
                 ) {
                     Text("Due by:")
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { isSelectDateDialogActive = true }) {
-                        Text(selectedDueDate?.toDisplayDate() ?:  "Select date")
-                    }
+                    SplitButtonLayout(
+                        leadingButton = {
+                            SplitButtonDefaults.LeadingButton(onClick = { isSelectDateDialogActive = true }) {
+                                Text(selectedDueDate?.toDisplayDate() ?:  "Select date")
+                        }},
+                        trailingButton = {
+                            SplitButtonDefaults.TrailingButton(onClick = { selectedDueDate = null }) {
+                                Icon(imageVector = Icons.Default.Delete, contentDescription = "Clear due date")
+                            }
+                        }
+                    )
                 }
 
                 Text("Task type: ")
