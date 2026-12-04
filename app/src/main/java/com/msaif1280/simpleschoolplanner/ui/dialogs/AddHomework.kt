@@ -83,6 +83,7 @@ fun AddOrEditHomeworkDialog(
     var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }
     var selectedSubjectId by remember { mutableStateOf(initialHw?.subjectId) }
     var selectedTaskType by remember { mutableStateOf(initialHw?.taskType ?: TaskType.Homework) }
+    val confirmButtonEnabled = titleInputState.text.isNotBlank() && (selectedTaskType == TaskType.Reminder || selectedSubjectId != null)
 
     Dialog(onDismissRequest) {
         Surface(
@@ -100,7 +101,11 @@ fun AddOrEditHomeworkDialog(
                     label = { Text("Title") },
                     lineLimits = TextFieldLineLimits.SingleLine
                 )
-                SubjectPicker(selectedId = selectedSubjectId, onSelected = { selectedSubjectId = it })
+                if (selectedTaskType != TaskType.Reminder) {
+                    SubjectPicker(
+                        selectedId = selectedSubjectId,
+                        onSelected = { selectedSubjectId = it })
+                }
 
                 if (selectedTaskType != TaskType.Exam) {
                     Row(
@@ -136,12 +141,12 @@ fun AddOrEditHomeworkDialog(
                     onClick = {
                         onCompleteRequest(
                             titleInputState.text.trim().toString(),
-                            selectedSubjectId,
-                            selectedTaskType == TaskType.Homework && isDoneInputState,
+                            selectedSubjectId.takeUnless { selectedTaskType == TaskType.Reminder },
+                            selectedTaskType != TaskType.Exam && isDoneInputState,
                             selectedTaskType
                         )
                     },
-                    enabled = titleInputState.text.isNotBlank(),
+                    enabled = confirmButtonEnabled,
                     shape = MaterialTheme.shapes.small
                 ) { Text("Confirm") }
 
