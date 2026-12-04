@@ -34,7 +34,6 @@ import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 import kotlin.getValue
 import kotlin.random.Random
-import kotlin.random.nextInt
 
 class MainActivity : ComponentActivity() {
     private val hwViewModel: HomeworkViewModel by viewModels()
@@ -96,17 +95,20 @@ class MainActivity : ComponentActivity() {
                     if (addingNewHomework) {
                         AddOrEditHomeworkDialog(
                             onDismissRequest = { addingNewHomework = false },
-                            onCompleteRequest = { title, subjectId, isDone ->
-                                hwViewModel.add(title, subjectId, isDone)
+                            onCompleteRequest = { title, subjectId, isDone, taskType ->
+                                hwViewModel.add(title, subjectId, isDone, taskType)
                                 addingNewHomework = false
                             }
                         )
                     } else if (editedHw != null) {
                         AddOrEditHomeworkDialog(
                             onDismissRequest = { selectedHwForEdit = null },
-                            onCompleteRequest = { title, subjectId, isDone ->
+                            onCompleteRequest = { title, subjectId, isDone, taskType ->
                                 hwViewModel.edit(editedHw.copy(
-                                    title = title, subjectId = subjectId, isDone = isDone
+                                    title = title,
+                                    subjectId = subjectId,
+                                    isDone = isDone,
+                                    taskType = taskType
                                 ))
                                 selectedHwForEdit = null
                             },

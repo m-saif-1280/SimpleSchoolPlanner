@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,6 +30,7 @@ import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.BuildConfig
 import com.msaif1280.simpleschoolplanner.data.Subject
+import com.msaif1280.simpleschoolplanner.data.TaskType
 
 @Composable
 fun HomeworkItem(
@@ -36,8 +39,9 @@ fun HomeworkItem(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val strikethrough = if (homework.isDone) TextDecoration.LineThrough else null
-    val textColor = if (homework.isDone) {
+    val completable = homework.taskType != TaskType.Exam
+    val strikethrough = if (completable && homework.isDone) TextDecoration.LineThrough else null
+    val textColor = if (completable && homework.isDone) {
         MaterialTheme.colorScheme.onSurfaceVariant
     } else {
         MaterialTheme.colorScheme.onSurface
@@ -48,14 +52,18 @@ fun HomeworkItem(
         Column(
             modifier = modifier
                 .combinedClickable(
-                    onClick = { onSingleClick(!homework.isDone) },
+                    onClick = { if (completable) onSingleClick(!homework.isDone) },
                     onLongClick = onLongClick,
                     role = Role.Checkbox
                 )
                 .padding(12.dp),
         ) {
             Row {
-                Checkbox(checked = homework.isDone, onCheckedChange = null, modifier = Modifier.padding(top = 4.dp))
+                if (completable)
+                    Checkbox(checked = homework.isDone, onCheckedChange = null, modifier = Modifier.padding(top = 4.dp))
+                else
+                    Icon(Icons.Filled.DateRange, contentDescription = "Exam icon")
+
                 Spacer(Modifier.width(12.dp))
                 Text(homework.title, textDecoration = strikethrough, color = textColor)
             }

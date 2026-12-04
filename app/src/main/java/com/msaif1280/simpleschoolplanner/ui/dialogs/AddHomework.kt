@@ -17,6 +17,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
@@ -32,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.msaif1280.simpleschoolplanner.data.Task
+import com.msaif1280.simpleschoolplanner.data.TaskType
 import com.msaif1280.simpleschoolplanner.ui.components.SubjectPicker
 
 @Composable
@@ -49,14 +53,14 @@ private fun AddHomeworkHeader() {
 }
 
 @Composable
-private fun EditHomeworkHeader() {
+private fun EditHomeworkHeader(taskType: TaskType) {
     Icon(
         imageVector = Icons.Default.Edit,
         contentDescription = "Edit homework icon"
     )
 
     Text(
-        text = "Edit homework",
+        text = "Edit ${taskType.toString().lowercase()}",
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.SemiBold
     )
@@ -72,12 +76,14 @@ private fun EditHomeworkHeader() {
 @Composable
 fun AddOrEditHomeworkDialog(
     onDismissRequest: () -> Unit,
-    onCompleteRequest: (String, Int?, Boolean) -> Unit,
+    onCompleteRequest: (String, Int?, Boolean, TaskType) -> Unit,
     initialHw: Task? = null
 ) {
     val titleInputState = remember { TextFieldState(initialHw?.title ?: "") }
     var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }
     var selectedSubjectId by remember { mutableStateOf(initialHw?.subjectId) }
+    var selectedTaskType by remember { mutableStateOf(initialHw?.taskType ?: TaskType.Homework) }
+    val confirmButtonEnabled = titleInputState.text.isNotBlank() && (selectedTaskType == TaskType.Reminder || selectedSubjectId != null)
 
     Dialog(onDismissRequest) {
         Surface(
@@ -88,38 +94,66 @@ fun AddOrEditHomeworkDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (initialHw == null) AddHomeworkHeader() else EditHomeworkHeader()
+                if (initialHw == null) AddHomeworkHeader() else EditHomeworkHeader(initialHw.taskType)
 
-                OutlinedTextField(state = titleInputState, label = { Text("Title") }, lineLimits = TextFieldLineLimits.SingleLine)
-                SubjectPicker(selectedId = selectedSubjectId, onSelected = { selectedSubjectId = it })
+                OutlinedTextField(
+                    state = titleInputState,
+                    label = { Text("Title") },
+                    lineLimits = TextFieldLineLimits.SingleLine
+                )
+                if (selectedTaskType != TaskType.Reminder) {
+                    SubjectPicker(
+                        selectedId = selectedSubjectId,
+                        onSelected = { selectedSubjectId = it })
+                }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().toggleable(
-                        value = isDoneInputState,
-                        onValueChange = { isDoneInputState = it },
-                        role = Role.Switch
-                    )
-                ) {
-                    Text("Is it already done?", modifier = Modifier.weight(1f))
-                    Switch(checked = isDoneInputState, onCheckedChange = null)
+                if (selectedTaskType != TaskType.Exam) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = isDoneInputState,
+                                onValueChange = { isDoneInputState = it },
+                                role = Role.Switch
+                            )
+                    ) {
+                        Text("Is it already done?", modifier = Modifier.weight(1f))
+                        Switch(checked = isDoneInputState, onCheckedChange = null)
+                    }
+                }
+
+                Text("Task type: ")
+                SingleChoiceSegmentedButtonRow {
+                    TaskType.entries.forEachIndexed { index, type ->
+                        SegmentedButton(
+                            selected = selectedTaskType == type,
+                            onClick = { selectedTaskType = type },
+                            shape = SegmentedButtonDefaults.itemShape(index, TaskType.entries.size)
+                        ) { Text(type.name) }
+                    }
                 }
 
                 Button(
-                    modifier = Modifier.height(48.dp).fillMaxWidth(),
+                    modifier = Modifier
+                        .height(48.dp)
+                        .fillMaxWidth(),
                     onClick = {
                         onCompleteRequest(
                             titleInputState.text.trim().toString(),
-                            selectedSubjectId,
-                            isDoneInputState
+                            selectedSubjectId.takeUnless { selectedTaskType == TaskType.Reminder },
+                            selectedTaskType != TaskType.Exam && isDoneInputState,
+                            selectedTaskType
                         )
                     },
-                    enabled = titleInputState.text.isNotBlank(),
+                    enabled = confirmButtonEnabled,
                     shape = MaterialTheme.shapes.small
                 ) { Text("Confirm") }
 
                 TextButton (
-                    modifier = Modifier.height(48.dp).fillMaxWidth(),
+                    modifier = Modifier
+                        .height(48.dp)
+                        .fillMaxWidth(),
                     onClick = onDismissRequest,
                     shape = MaterialTheme.shapes.small
                 ) { Text("Cancel") }
