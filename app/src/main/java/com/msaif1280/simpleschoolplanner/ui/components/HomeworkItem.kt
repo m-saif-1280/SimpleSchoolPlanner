@@ -86,6 +86,9 @@ fun HomeworkItem(
                             .background(hwSubject.color, CircleShape))
                     }
                 }
+                if (homework.dueAt != null) {
+                    Text("Due at: ${homework.displayDate()}")
+                }
             }
         }
     }
