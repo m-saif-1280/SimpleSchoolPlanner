@@ -70,6 +70,9 @@ fun HomeworkItem(
             }
             Column(Modifier.padding(start = 36.dp)) {
                 if (BuildConfig.DEBUG) { Text("Debug: id=${homework.id}", style = MaterialTheme.typography.bodySmall) }
+                if (homework.dueAt != null) {
+                    Text("Due at: ${homework.dueAt.toDisplayDate()}", style = MaterialTheme.typography.bodySmall)
+                }
                 if (hwSubject != null) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -86,9 +89,6 @@ fun HomeworkItem(
                             .size(12.dp)
                             .background(hwSubject.color, CircleShape))
                     }
-                }
-                if (homework.dueAt != null) {
-                    Text("Due at: ${homework.dueAt.toDisplayDate()}")
                 }
             }
         }
