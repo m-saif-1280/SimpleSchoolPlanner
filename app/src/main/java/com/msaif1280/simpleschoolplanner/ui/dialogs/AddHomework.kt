@@ -137,7 +137,7 @@ fun AddOrEditHomeworkDialog(
                         onCompleteRequest(
                             titleInputState.text.trim().toString(),
                             selectedSubjectId,
-                            isDoneInputState,
+                            selectedTaskType == TaskType.Homework && isDoneInputState,
                             selectedTaskType
                         )
                     },
