@@ -14,9 +14,15 @@ class HomeworkViewModel : ViewModel() {
 
     private var nextId = 1
 
-    fun add(title: String, subjectId: Int?, isDone: Boolean = false, taskType: TaskType = TaskType.Homework) {
+    fun add(
+        title: String,
+        subjectId: Int?,
+        isDone: Boolean = false,
+        taskType: TaskType = TaskType.Homework,
+        dueAt: Long? = null
+    ) {
         val id = nextId++
-        _homework.update { it + Task(id, title, subjectId, isDone, taskType) }
+        _homework.update { it + Task(id, title, subjectId, isDone, taskType, dueAt) }
     }
 
     fun toggleDone(id: Int, newIsDone: Boolean) {
