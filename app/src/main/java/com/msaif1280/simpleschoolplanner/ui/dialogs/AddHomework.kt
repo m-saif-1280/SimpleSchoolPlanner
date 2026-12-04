@@ -42,6 +42,8 @@ import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.TaskType
 import com.msaif1280.simpleschoolplanner.ui.components.SubjectPicker
 import com.msaif1280.simpleschoolplanner.util.toDisplayDate
+import com.msaif1280.simpleschoolplanner.util.toEpochMillis
+import com.msaif1280.simpleschoolplanner.util.toLocalDateUTC
 
 @Composable
 private fun AddHomeworkHeader() {
@@ -186,7 +188,10 @@ fun AddOrEditHomeworkDialog(
                     confirmButton = {
                         Button(
                             onClick = {
-                                selectedDueDate = datePickerState.selectedDateMillis
+                                selectedDueDate = datePickerState
+                                    .selectedDateMillis
+                                    ?.toLocalDateUTC()
+                                    ?.toEpochMillis()
                                 isSelectDateDialogActive = false
                             }
                         ) { Text("Confirm") }
