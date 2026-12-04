@@ -31,6 +31,7 @@ import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.BuildConfig
 import com.msaif1280.simpleschoolplanner.data.Subject
 import com.msaif1280.simpleschoolplanner.data.TaskType
+import com.msaif1280.simpleschoolplanner.util.toDisplayDate
 
 @Composable
 fun HomeworkItem(
@@ -87,7 +88,7 @@ fun HomeworkItem(
                     }
                 }
                 if (homework.dueAt != null) {
-                    Text("Due at: ${homework.displayDate()}")
+                    Text("Due at: ${homework.dueAt.toDisplayDate()}")
                 }
             }
         }
