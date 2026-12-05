@@ -61,7 +61,7 @@ fun HomeworkItem(
         ) {
             Row {
                 if (completable)
-                    Checkbox(checked = homework.isDone, onCheckedChange = null, modifier = Modifier.padding(top = 4.dp))
+                    Checkbox(checked = homework.isDone, onCheckedChange = null)
                 else
                     Icon(Icons.Filled.DateRange, contentDescription = "Exam icon")
 
