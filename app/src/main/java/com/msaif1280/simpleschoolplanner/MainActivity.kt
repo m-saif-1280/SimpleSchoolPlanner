@@ -95,20 +95,21 @@ class MainActivity : ComponentActivity() {
                     if (addingNewHomework) {
                         AddOrEditHomeworkDialog(
                             onDismissRequest = { addingNewHomework = false },
-                            onCompleteRequest = { title, subjectId, isDone, taskType ->
-                                hwViewModel.add(title, subjectId, isDone, taskType)
+                            onCompleteRequest = { title, subjectId, isDone, taskType, dueAt ->
+                                hwViewModel.add(title, subjectId, isDone, taskType, dueAt)
                                 addingNewHomework = false
                             }
                         )
                     } else if (editedHw != null) {
                         AddOrEditHomeworkDialog(
                             onDismissRequest = { selectedHwForEdit = null },
-                            onCompleteRequest = { title, subjectId, isDone, taskType ->
+                            onCompleteRequest = { title, subjectId, isDone, taskType, dueAt ->
                                 hwViewModel.edit(editedHw.copy(
                                     title = title,
                                     subjectId = subjectId,
                                     isDone = isDone,
-                                    taskType = taskType
+                                    taskType = taskType,
+                                    dueAt = dueAt
                                 ))
                                 selectedHwForEdit = null
                             },

@@ -5,5 +5,6 @@ data class Task(
     val title: String,
     val subjectId: Int?,
     val isDone: Boolean = false,
-    val taskType: TaskType = TaskType.Homework
+    val taskType: TaskType = TaskType.Homework,
+    val dueAt: Long? = null
 )

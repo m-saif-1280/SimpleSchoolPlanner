@@ -31,6 +31,7 @@ import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.BuildConfig
 import com.msaif1280.simpleschoolplanner.data.Subject
 import com.msaif1280.simpleschoolplanner.data.TaskType
+import com.msaif1280.simpleschoolplanner.util.toDisplayDate
 
 @Composable
 fun HomeworkItem(
@@ -69,6 +70,9 @@ fun HomeworkItem(
             }
             Column(Modifier.padding(start = 36.dp)) {
                 if (BuildConfig.DEBUG) { Text("Debug: id=${homework.id}", style = MaterialTheme.typography.bodySmall) }
+                if (homework.dueAt != null) {
+                    Text("Due at: ${homework.dueAt.toDisplayDate()}", style = MaterialTheme.typography.bodySmall)
+                }
                 if (hwSubject != null) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

@@ -3,6 +3,7 @@ package com.msaif1280.simpleschoolplanner.ui.dialogs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -11,18 +12,25 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +45,9 @@ import androidx.compose.ui.window.Dialog
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.TaskType
 import com.msaif1280.simpleschoolplanner.ui.components.SubjectPicker
-
+import com.msaif1280.simpleschoolplanner.util.toDisplayDate
+import com.msaif1280.simpleschoolplanner.util.toEpochMillis
+import com.msaif1280.simpleschoolplanner.util.toLocalDateUTC
 @Composable
 private fun AddHomeworkHeader() {
     Icon(
@@ -76,14 +86,16 @@ private fun EditHomeworkHeader(taskType: TaskType) {
 @Composable
 fun AddOrEditHomeworkDialog(
     onDismissRequest: () -> Unit,
-    onCompleteRequest: (String, Int?, Boolean, TaskType) -> Unit,
+    onCompleteRequest: (String, Int?, Boolean, TaskType, Long?) -> Unit,
     initialHw: Task? = null
 ) {
     val titleInputState = remember { TextFieldState(initialHw?.title ?: "") }
     var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }
     var selectedSubjectId by remember { mutableStateOf(initialHw?.subjectId) }
     var selectedTaskType by remember { mutableStateOf(initialHw?.taskType ?: TaskType.Homework) }
+    var selectedDueDate by remember { mutableStateOf<Long?>(null) }
     val confirmButtonEnabled = titleInputState.text.isNotBlank() && (selectedTaskType == TaskType.Reminder || selectedSubjectId != null)
+    var isSelectDateDialogActive by remember { mutableStateOf(false) }
 
     Dialog(onDismissRequest) {
         Surface(
@@ -123,6 +135,25 @@ fun AddOrEditHomeworkDialog(
                     }
                 }
 
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Due by:")
+                    Spacer(Modifier.weight(1f))
+                    SplitButtonLayout(
+                        leadingButton = {
+                            SplitButtonDefaults.LeadingButton(onClick = { isSelectDateDialogActive = true }) {
+                                Text(selectedDueDate?.toDisplayDate() ?:  "Select date")
+                        }},
+                        trailingButton = {
+                            SplitButtonDefaults.TrailingButton(onClick = { selectedDueDate = null }) {
+                                Icon(imageVector = Icons.Default.Delete, contentDescription = "Clear due date")
+                            }
+                        }
+                    )
+                }
+
                 Text("Task type: ")
                 SingleChoiceSegmentedButtonRow {
                     TaskType.entries.forEachIndexed { index, type ->
@@ -143,7 +174,8 @@ fun AddOrEditHomeworkDialog(
                             titleInputState.text.trim().toString(),
                             selectedSubjectId.takeUnless { selectedTaskType == TaskType.Reminder },
                             selectedTaskType != TaskType.Exam && isDoneInputState,
-                            selectedTaskType
+                            selectedTaskType,
+                            selectedDueDate
                         )
                     },
                     enabled = confirmButtonEnabled,
@@ -157,6 +189,26 @@ fun AddOrEditHomeworkDialog(
                     onClick = onDismissRequest,
                     shape = MaterialTheme.shapes.small
                 ) { Text("Cancel") }
+            }
+
+            if (isSelectDateDialogActive) {
+                val datePickerState = rememberDatePickerState()
+
+                DatePickerDialog(
+                    onDismissRequest = { isSelectDateDialogActive = false },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                selectedDueDate = datePickerState
+                                    .selectedDateMillis
+                                    ?.toLocalDateUTC()
+                                    ?.toEpochMillis()
+                                isSelectDateDialogActive = false
+                            }
+                        ) { Text("Confirm") }
+                    },
+                    dismissButton = { TextButton(onClick = {isSelectDateDialogActive = false}) { Text("Cancel")} }
+                ) { DatePicker(state = datePickerState) }
             }
         }
     }
