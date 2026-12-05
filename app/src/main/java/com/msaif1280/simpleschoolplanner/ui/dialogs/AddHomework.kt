@@ -18,7 +18,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextField
@@ -39,42 +38,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.TaskType
+import com.msaif1280.simpleschoolplanner.ui.components.DialogHeader
 import com.msaif1280.simpleschoolplanner.ui.components.SubjectPicker
 import com.msaif1280.simpleschoolplanner.util.toDisplayDate
 import com.msaif1280.simpleschoolplanner.util.toEpochMillis
 import com.msaif1280.simpleschoolplanner.util.toLocalDateUTC
-@Composable
-private fun AddHomeworkHeader() {
-    Icon(
-        imageVector = Icons.Filled.AddCircle,
-        contentDescription = "Add homework icon"
-    )
-
-    Text(
-        text = "Add homework",
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.SemiBold
-    )
-}
-
-@Composable
-private fun EditHomeworkHeader(taskType: TaskType) {
-    Icon(
-        imageVector = Icons.Default.Edit,
-        contentDescription = "Edit homework icon"
-    )
-
-    Text(
-        text = "Edit ${taskType.toString().lowercase()}",
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.SemiBold
-    )
-}
 
 /**
  * Dialog for adding and editing homework
@@ -106,7 +78,11 @@ fun AddOrEditHomeworkDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (initialHw == null) AddHomeworkHeader() else EditHomeworkHeader(initialHw.taskType)
+                DialogHeader(
+                    title = "${if (initialHw == null) "Add" else "Edit"} Item",
+                    iconImageVector = if (initialHw == null) Icons.Default.AddCircle else Icons.Default.Edit,
+                    desc = "${if (initialHw == null) "Add" else "Edit"} Icon"
+                )
 
                 OutlinedTextField(
                     state = titleInputState,
