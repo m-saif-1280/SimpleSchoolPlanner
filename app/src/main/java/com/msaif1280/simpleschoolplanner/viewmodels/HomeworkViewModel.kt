@@ -1,18 +1,29 @@
 package com.msaif1280.simpleschoolplanner.viewmodels
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.TaskType
+import com.msaif1280.simpleschoolplanner.data.db.TaskDao
+import com.msaif1280.simpleschoolplanner.data.db.TaskEntity
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class HomeworkViewModel : ViewModel() {
-    private val _homework = MutableStateFlow<List<Task>>(emptyList())
-    val homework: StateFlow<List<Task>> = _homework.asStateFlow()
-
-    private var nextId = 1
+class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
+    val homework: StateFlow<List<Task>> = taskDao
+        .getAllTasks()
+        .map { entities -> entities.map { it.toTask() } }
+        .stateIn(
+            scope = this.viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     fun add(
         title: String,
@@ -20,24 +31,23 @@ class HomeworkViewModel : ViewModel() {
         isDone: Boolean = false,
         taskType: TaskType = TaskType.Homework,
         dueAt: Long? = null
-    ) {
-        val id = nextId++
-        _homework.update { it + Task(id, title, subjectId, isDone, taskType, dueAt) }
+    ) = this.viewModelScope.launch {
+        taskDao.insertTask(TaskEntity(
+            title = title,
+            subjectId = subjectId,
+            isDone = isDone,
+            taskType = taskType,
+            dueAt = dueAt
+        ))
     }
 
-    fun toggleDone(id: Int, newIsDone: Boolean) {
-        _homework.update { list ->
-            list.map { if (it.id == id) it.copy(isDone = newIsDone) else it }
-        }
+    fun toggleDone(id: Int, newIsDone: Boolean) = this.viewModelScope.launch {
+        taskDao.getTaskById(id)?.let { task -> taskDao.updateTask(task.copy(isDone = newIsDone)) }
     }
 
-    fun delete(id: Int) {
-        _homework.update { list -> list.filterNot { it.id == id } }
-    }
+    fun delete(id: Int) = this.viewModelScope.launch { taskDao.deleteTaskById(id) }
 
-    fun edit(newHomework: Task) {
-        _homework.update { list ->
-            list.map { if (it.id == newHomework.id) newHomework else it }
-        }
+    fun edit(newHomework: Task) = this.viewModelScope.launch {
+        taskDao.updateTask(TaskEntity(newHomework))
     }
 }

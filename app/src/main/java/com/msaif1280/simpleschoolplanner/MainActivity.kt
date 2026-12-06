@@ -27,7 +27,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.room.Room
 import com.msaif1280.simpleschoolplanner.data.Task
+import com.msaif1280.simpleschoolplanner.data.db.TaskDatabase
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
 import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
@@ -36,9 +40,19 @@ import kotlin.getValue
 import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
-    private val hwViewModel: HomeworkViewModel by viewModels()
+    private val hwDb by lazy {
+        Room.databaseBuilder(
+            context = this.applicationContext,
+            klass = TaskDatabase::class.java,
+            name = "school_planner.db"
+        ).build()
+    }
+    private val hwViewModel: HomeworkViewModel by viewModels() {
+        viewModelFactory {
+            initializer { HomeworkViewModel(hwDb.taskDao()) }
+        }
+    }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
