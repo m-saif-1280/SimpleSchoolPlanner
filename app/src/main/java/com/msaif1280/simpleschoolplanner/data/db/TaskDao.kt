@@ -10,7 +10,8 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TaskDao {
     @Query("select * from tasks order by id desc") fun getAllTasks(): Flow<List<TaskEntity>>
+    @Query("delete from tasks where id = :id") suspend fun deleteTaskById(id: Int)
+    @Query("select * from tasks where id = :id") suspend fun getTaskById(id: Int): TaskEntity?
     @Insert suspend fun insertTask(task: TaskEntity): Long
     @Update suspend fun updateTask(task: TaskEntity)
-    @Delete suspend fun deleteTask(task: TaskEntity)
 }
