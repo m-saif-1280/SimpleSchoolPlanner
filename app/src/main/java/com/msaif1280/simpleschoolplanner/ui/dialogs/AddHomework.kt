@@ -65,7 +65,7 @@ fun AddOrEditHomeworkDialog(
     var isDoneInputState by remember { mutableStateOf(initialHw?.isDone ?: false) }
     var selectedSubjectId by remember { mutableStateOf(initialHw?.subjectId) }
     var selectedTaskType by remember { mutableStateOf(initialHw?.taskType ?: TaskType.Homework) }
-    var selectedDueDate by remember { mutableStateOf<Long?>(null) }
+    var selectedDueDate by remember { mutableStateOf<Long?>(initialHw?.dueAt) } // null when initialHw is null too
     val confirmButtonEnabled = titleInputState.text.isNotBlank() && (selectedTaskType == TaskType.Reminder || selectedSubjectId != null)
     var isSelectDateDialogActive by remember { mutableStateOf(false) }
 
