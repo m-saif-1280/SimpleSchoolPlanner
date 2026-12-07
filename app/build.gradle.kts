@@ -23,9 +23,15 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("debug")
+            manifestPlaceholders["appLabel"] = "Simple School Planner"
             optimization {
                 enable = false
             }
+        }
+
+        debug {
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "DEBUG: Planner"
         }
     }
     compileOptions {
