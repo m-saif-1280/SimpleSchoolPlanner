@@ -50,4 +50,6 @@ class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
     fun edit(newHomework: Task) = this.viewModelScope.launch {
         taskDao.updateTask(TaskEntity(newHomework))
     }
+
+    fun deleteCompleted() = this.viewModelScope.launch { taskDao.deleteCompletedTasks() }
 }
