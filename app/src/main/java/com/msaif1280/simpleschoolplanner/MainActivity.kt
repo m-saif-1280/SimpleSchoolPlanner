@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.db.TaskDatabase
+import com.msaif1280.simpleschoolplanner.ui.components.ApplicationTopBar
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
 import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
@@ -62,9 +63,7 @@ class MainActivity : ComponentActivity() {
                 var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
 
                 Scaffold(
-                    topBar = { TopAppBar(
-                        title = { Text("Simple School Planner") }
-                    ) },
+                    topBar = { ApplicationTopBar() },
                     modifier = Modifier.fillMaxSize(),
                     floatingActionButton = {
                         Column(
