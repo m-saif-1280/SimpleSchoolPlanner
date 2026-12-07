@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.db.TaskDatabase
+import com.msaif1280.simpleschoolplanner.ui.components.AppFAB
 import com.msaif1280.simpleschoolplanner.ui.components.ApplicationTopBar
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
 import com.msaif1280.simpleschoolplanner.ui.dialogs.DeleteCompletedTasksDialog
@@ -69,38 +70,17 @@ class MainActivity : ComponentActivity() {
                         onDeleteCompletedTasks = { deletingCompletedTasksDialog = true }
                     ) },
                     modifier = Modifier.fillMaxSize(),
-                    floatingActionButton = {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            if (BuildConfig.DEBUG) {
-                                SmallFloatingActionButton(
-                                    onClick = {
-                                        hwViewModel.add(
-                                            title = "Test homework",
-                                            subjectId = Random
-                                                .nextInt(0, 6)
-                                                .takeUnless { it == 0 }
-                                        )
-                                    },
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Build,
-                                        contentDescription = "Add a test item"
-                                    )
-                                }
-                            }
-
-                            FloatingActionButton(onClick = { addingNewHomework = true }) {
-                                Icon(
-                                    imageVector = Icons.Filled.Add,
-                                    contentDescription = "Add New Task"
-                                )
-                            }
-                        }
-                    }
+                    floatingActionButton = { AppFAB(
+                        onDebugButtonClick = {
+                            hwViewModel.add(
+                                title = "Test homework",
+                                subjectId = Random
+                                    .nextInt(0, 6)
+                                    .takeUnless { it == 0 }
+                            )
+                        },
+                        onFABClick = { addingNewHomework = true }
+                    ) }
                 ) { innerPadding ->
                     MainPage(
                         modifier = Modifier.padding(innerPadding),
