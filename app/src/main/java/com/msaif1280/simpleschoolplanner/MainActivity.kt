@@ -34,6 +34,7 @@ import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.db.TaskDatabase
 import com.msaif1280.simpleschoolplanner.ui.components.ApplicationTopBar
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
+import com.msaif1280.simpleschoolplanner.ui.dialogs.DeleteCompletedTasksDialog
 import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
@@ -60,11 +61,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             SimpleSchoolPlannerTheme {
                 var addingNewHomework by remember { mutableStateOf(false) }
+                var deletingCompletedTasksDialog by remember { mutableStateOf(false) }
                 var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
 
                 Scaffold(
                     topBar = { ApplicationTopBar(
-                        onDeleteCompletedTasks = { hwViewModel.deleteCompleted() }
+                        onDeleteCompletedTasks = { deletingCompletedTasksDialog = true }
                     ) },
                     modifier = Modifier.fillMaxSize(),
                     floatingActionButton = {
@@ -129,6 +131,16 @@ class MainActivity : ComponentActivity() {
                                 selectedHwForEdit = null
                             },
                             initialHw = editedHw
+                        )
+                    }
+
+                    if (deletingCompletedTasksDialog) {
+                        DeleteCompletedTasksDialog(
+                            onDismissRequest = { deletingCompletedTasksDialog = false },
+                            onCompleteRequest = {
+                                hwViewModel.deleteCompleted()
+                                deletingCompletedTasksDialog = false
+                            }
                         )
                     }
                 }
