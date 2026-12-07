@@ -63,7 +63,9 @@ class MainActivity : ComponentActivity() {
                 var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
 
                 Scaffold(
-                    topBar = { ApplicationTopBar() },
+                    topBar = { ApplicationTopBar(
+                        onDeleteCompletedTasks = { hwViewModel.deleteCompleted() }
+                    ) },
                     modifier = Modifier.fillMaxSize(),
                     floatingActionButton = {
                         Column(
