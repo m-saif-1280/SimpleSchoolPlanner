@@ -2,6 +2,7 @@ package com.msaif1280.simpleschoolplanner.util
 
 import com.msaif1280.simpleschoolplanner.data.DueBucket
 import com.msaif1280.simpleschoolplanner.data.Task
+import com.msaif1280.simpleschoolplanner.data.TaskType
 import java.time.Instant
 import java.time.ZoneId
 
@@ -19,7 +20,7 @@ fun bucketTasksByDueDate(
         val dueDate = Instant.ofEpochMilli(dueMillis).atZone(zoneId).toLocalDate()
 
         when {
-            dueDate.isBefore(today) -> DueBucket.Overdue
+            dueDate.isBefore(today) && task.taskType != TaskType.Exam -> DueBucket.Overdue
             dueDate == today -> DueBucket.Today
             dueDate == tomorrow -> DueBucket.Tomorrow
             dueDate.isBefore(weekWindowEnd) -> DueBucket.ThisWeek
