@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,13 +24,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.msaif1280.simpleschoolplanner.data.DueBucket
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
+import com.msaif1280.simpleschoolplanner.util.bucketTasksByDueDate
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 
 @Composable
@@ -40,6 +45,7 @@ fun MainPage(
     hwViewModel: HomeworkViewModel = viewModel(),
 ) {
     val homeworks by hwViewModel.homework.collectAsStateWithLifecycle()
+    val bucketedHomeworks = bucketTasksByDueDate(homeworks)
 
     Column(modifier = modifier.padding(horizontal = 16.dp)) {
         Text(
@@ -65,38 +71,54 @@ fun MainPage(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(items = homeworks, key = { it.id }) { hw ->
-                    val dismissState = rememberSwipeToDismissBoxState()
-                    SwipeToDismissBox(
-                        state = dismissState,
-                        enableDismissFromEndToStart = false,
-                        onDismiss = { onDeleteHomework(hw) },
-                        backgroundContent = {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.errorContainer),
-                                contentAlignment = Alignment.CenterStart
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = "Delete homework",
-                                    modifier = Modifier.padding(start = 16.dp)
-                                )
-                            }
-                        },
-                        modifier = Modifier.clip(MaterialTheme.shapes.medium)
-                    ) {
-                        HomeworkItem(
-                            homework = hw,
-                            onSingleClick = { newIsDone ->
-                                hwViewModel.toggleDone(hw.id, newIsDone)
-                            },
-                            onLongClick = { onHomeworkItemLongClick(hw) },
-                            modifier = Modifier.fillMaxWidth()
+                bucketedHomeworks.forEach { (bucket, tasks) ->
+                    item(key = "header_${bucket.name}") {
+                        Text(
+                            text = bucket.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
                         )
+                    }
+
+                    items(items = tasks, key = { hw -> hw.id }) { hw ->
+                        val dismissState = rememberSwipeToDismissBoxState()
+
+                        SwipeToDismissBox(
+                            state = dismissState,
+                            enableDismissFromEndToStart = false,
+                            onDismiss = { onDeleteHomework(hw) },
+                            backgroundContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(MaterialTheme.shapes.medium)
+                                        .background(MaterialTheme.colorScheme.errorContainer),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = "Delete homework",
+                                        modifier = Modifier.padding(start = 16.dp)
+                                    )
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.medium)
+                        ) {
+                            HomeworkItem(
+                                homework = hw,
+                                onSingleClick = { newIsDone ->
+                                    hwViewModel.toggleDone(hw.id, newIsDone)
+                                },
+                                onLongClick = { onHomeworkItemLongClick(hw) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
             }
