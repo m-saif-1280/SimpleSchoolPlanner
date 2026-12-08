@@ -5,25 +5,29 @@ import com.msaif1280.simpleschoolplanner.data.Task
 import java.time.Instant
 import java.time.ZoneId
 
-fun bucketTaskByDueDate(
-    task: Task,
+fun bucketTasksByDueDate(
+    tasks: List<Task>,
     zoneId: ZoneId = ZoneId.systemDefault(),
     nowInstant: Instant = Instant.now()
-): DueBucket {
+): Map<DueBucket , List<Task>> {
     val today = nowInstant.atZone(zoneId).toLocalDate()
     val tomorrow = today.plusDays(1)
-    val weekWindowEnd = today.plusDays(7)
+    val weekWindowEnd = today.plusDays(6)
 
-    val dueDate = Instant
-        .ofEpochMilli(task.dueAt ?: return DueBucket.NoDueDate)
-        .atZone(zoneId)
-        .toLocalDate()
+    val grouped = tasks.groupBy { task ->
+        val dueMillis = task.dueAt ?: return@groupBy DueBucket.NoDueDate
+        val dueDate = Instant.ofEpochMilli(dueMillis).atZone(zoneId).toLocalDate()
 
-    return when {
-        dueDate.isBefore(today) -> DueBucket.Overdue
-        dueDate == today -> DueBucket.Today
-        dueDate == tomorrow -> DueBucket.Tomorrow
-        dueDate.isBefore(weekWindowEnd) -> DueBucket.ThisWeek
-        else -> DueBucket.Later
+        when {
+            dueDate.isBefore(today) -> DueBucket.Overdue
+            dueDate == today -> DueBucket.Today
+            dueDate == tomorrow -> DueBucket.Tomorrow
+            dueDate.isBefore(weekWindowEnd) -> DueBucket.ThisWeek
+            else -> DueBucket.Later
+        }
     }
+
+    return DueBucket.entries
+        .mapNotNull { bucket -> grouped[bucket]?.let { bucket to it } }
+        .toMap()
 }
