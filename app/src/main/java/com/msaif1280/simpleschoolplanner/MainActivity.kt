@@ -66,14 +66,24 @@ class MainActivity : ComponentActivity() {
         setContent {
             SimpleSchoolPlannerTheme {
                 val coroutineScope = rememberCoroutineScope()
-                var snackbarHostState = remember { SnackbarHostState() }
+                val snackbarHostState = remember { SnackbarHostState() }
                 var addingNewHomework by remember { mutableStateOf(false) }
                 var deletingCompletedTasksDialog by remember { mutableStateOf(false) }
                 var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
 
                 Scaffold(
                     topBar = { ApplicationTopBar(
-                        onDeleteCompletedTasks = { deletingCompletedTasksDialog = true }
+                        onDeleteCompletedTasks = {
+                            if (hwViewModel.countTasks { isDone } > 0) {
+                                deletingCompletedTasksDialog = true
+                            } else {
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        message = "No completed tasks to delete"
+                                    )
+                                }
+                            }
+                        }
                     ) },
                     modifier = Modifier.fillMaxSize(),
                     floatingActionButton = { AppFAB(
