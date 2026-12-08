@@ -3,16 +3,13 @@ package com.msaif1280.simpleschoolplanner.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.TaskType
 import com.msaif1280.simpleschoolplanner.data.db.TaskDao
 import com.msaif1280.simpleschoolplanner.data.db.TaskEntity
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
@@ -52,4 +49,16 @@ class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
     }
 
     fun deleteCompleted() = this.viewModelScope.launch { taskDao.deleteCompletedTasks() }
+
+    /**
+     * Count the number of tasks that satisfy a predicate
+     * @param predicate The lambda function to check against, e.g. `{ taskType == TaskType.Exam }`
+     */
+    fun countTasks(predicate: Task.() -> Boolean): StateFlow<Int> = homework
+        .map { list -> list.count { it.predicate() } }
+        .stateIn(
+            scope = this.viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
 }
