@@ -18,11 +18,14 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +42,7 @@ import com.msaif1280.simpleschoolplanner.ui.dialogs.DeleteCompletedTasksDialog
 import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
+import kotlinx.coroutines.launch
 import kotlin.getValue
 import kotlin.random.Random
 
@@ -61,6 +65,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SimpleSchoolPlannerTheme {
+                val coroutineScope = rememberCoroutineScope()
+                var snackbarHostState = remember { SnackbarHostState() }
                 var addingNewHomework by remember { mutableStateOf(false) }
                 var deletingCompletedTasksDialog by remember { mutableStateOf(false) }
                 var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
@@ -80,12 +86,19 @@ class MainActivity : ComponentActivity() {
                             )
                         },
                         onFABClick = { addingNewHomework = true }
-                    ) }
+                    ) },
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
                 ) { innerPadding ->
                     MainPage(
                         modifier = Modifier.padding(innerPadding),
                         hwViewModel = hwViewModel,
-                        onHomeworkItemLongClick = { selectedHwForEdit = it }
+                        onHomeworkItemLongClick = { selectedHwForEdit = it },
+                        onDeleteHomework = { task ->
+                            hwViewModel.delete(task.id)
+                            coroutineScope.launch { snackbarHostState.showSnackbar(
+                                message = "Deleted ${task.taskType.name.lowercase()} '${task.title}'"
+                            ) }
+                        }
                     )
 
                     val editedHw = selectedHwForEdit

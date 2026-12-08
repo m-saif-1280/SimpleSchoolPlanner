@@ -36,6 +36,7 @@ import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 fun MainPage(
     modifier: Modifier = Modifier,
     onHomeworkItemLongClick: (Task) -> Unit,
+    onDeleteHomework: (Task) -> Unit,
     hwViewModel: HomeworkViewModel = viewModel(),
 ) {
     val homeworks by hwViewModel.homework.collectAsStateWithLifecycle()
@@ -71,7 +72,7 @@ fun MainPage(
                     SwipeToDismissBox(
                         state = dismissState,
                         enableDismissFromEndToStart = false,
-                        onDismiss = { hwViewModel.delete(hw.id) },
+                        onDismiss = { onDeleteHomework(hw) },
                         backgroundContent = {
                             Box(
                                 modifier = Modifier
