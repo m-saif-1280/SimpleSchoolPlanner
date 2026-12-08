@@ -54,11 +54,13 @@ class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
      * Count the number of tasks that satisfy a predicate
      * @param predicate The lambda function to check against, e.g. `{ taskType == TaskType.Exam }`
      */
-    fun countTasks(predicate: Task.() -> Boolean): StateFlow<Int> = homework
+    fun countTasksAsState(predicate: Task.() -> Boolean): StateFlow<Int> = homework
         .map { list -> list.count { it.predicate() } }
         .stateIn(
             scope = this.viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = 0
         )
+
+    fun countTasks(predicate: Task.() -> Boolean): Int = homework.value.count { it.predicate() }
 }
