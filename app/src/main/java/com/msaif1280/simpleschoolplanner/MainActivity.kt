@@ -18,6 +18,8 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.getValue
@@ -61,6 +63,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SimpleSchoolPlannerTheme {
+                var snackbarHostState = remember { SnackbarHostState() }
                 var addingNewHomework by remember { mutableStateOf(false) }
                 var deletingCompletedTasksDialog by remember { mutableStateOf(false) }
                 var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
@@ -80,7 +83,8 @@ class MainActivity : ComponentActivity() {
                             )
                         },
                         onFABClick = { addingNewHomework = true }
-                    ) }
+                    ) },
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
                 ) { innerPadding ->
                     MainPage(
                         modifier = Modifier.padding(innerPadding),
