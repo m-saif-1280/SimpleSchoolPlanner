@@ -21,12 +21,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,8 +34,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.msaif1280.simpleschoolplanner.data.DueBucket
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
+import com.msaif1280.simpleschoolplanner.ui.components.MinimizableGroupHeader
 import com.msaif1280.simpleschoolplanner.util.bucketTasksByDueDate
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
+import kotlin.collections.getValue
+import kotlin.collections.setValue
 
 @Composable
 fun MainPage(
@@ -46,6 +49,7 @@ fun MainPage(
 ) {
     val homeworks by hwViewModel.homework.collectAsStateWithLifecycle()
     val bucketedHomeworks = bucketTasksByDueDate(homeworks)
+    var bucketMaximizeState: MutableMap<DueBucket, Boolean> by remember { mutableStateMapOf() }
 
     Column(modifier = modifier.padding(horizontal = 16.dp)) {
         Text(
@@ -75,49 +79,56 @@ fun MainPage(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 bucketedHomeworks.forEach { (bucket, tasks) ->
+                    val maximized = bucketMaximizeState[bucket] ?: true
+
                     item(key = "header_${bucket.name}") {
-                        Text(
-                            text = bucket.name,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        MinimizableGroupHeader(
+                            title = bucket.name,
+                            maximized = maximized,
+                            onClick = {
+                                val current = bucketMaximizeState[bucket] ?: true
+                                bucketMaximizeState[bucket] = !current
+                            },
                             modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
                         )
                     }
 
-                    items(items = tasks, key = { hw -> hw.id }) { hw ->
-                        val dismissState = rememberSwipeToDismissBoxState()
+                    if (maximized) {
+                        items(items = tasks, key = { hw -> hw.id }) { hw ->
+                            val dismissState = rememberSwipeToDismissBoxState()
 
-                        SwipeToDismissBox(
-                            state = dismissState,
-                            enableDismissFromEndToStart = false,
-                            onDismiss = { onDeleteHomework(hw) },
-                            backgroundContent = {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(MaterialTheme.shapes.medium)
-                                        .background(MaterialTheme.colorScheme.errorContainer),
-                                    contentAlignment = Alignment.CenterStart
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = "Delete homework",
-                                        modifier = Modifier.padding(start = 16.dp)
-                                    )
-                                }
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                        ) {
-                            HomeworkItem(
-                                homework = hw,
-                                onSingleClick = { newIsDone ->
-                                    hwViewModel.toggleDone(hw.id, newIsDone)
+                            SwipeToDismissBox(
+                                state = dismissState,
+                                enableDismissFromEndToStart = false,
+                                onDismiss = { onDeleteHomework(hw) },
+                                backgroundContent = {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(MaterialTheme.shapes.medium)
+                                            .background(MaterialTheme.colorScheme.errorContainer),
+                                        contentAlignment = Alignment.CenterStart
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = "Delete homework",
+                                            modifier = Modifier.padding(start = 16.dp)
+                                        )
+                                    }
                                 },
-                                onLongClick = { onHomeworkItemLongClick(hw) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.medium)
+                            ) {
+                                HomeworkItem(
+                                    homework = hw,
+                                    onSingleClick = { newIsDone ->
+                                        hwViewModel.toggleDone(hw.id, newIsDone)
+                                    },
+                                    onLongClick = { onHomeworkItemLongClick(hw) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }
