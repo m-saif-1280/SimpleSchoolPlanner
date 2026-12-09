@@ -11,7 +11,7 @@ enum class DueBucket {
     val displayName: String get() = this
         .name
         .fold(initial = "") { buf, ch ->
-            if (ch.isLowerCase() && buf.isNotEmpty()) "$buf ${ch.lowercase()}"
+            if (ch.isUpperCase() && buf.isNotEmpty()) "$buf ${ch.lowercase()}"
             else buf + ch
         }
 }
