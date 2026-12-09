@@ -75,8 +75,7 @@ fun MainPage(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 bucketedHomeworks.forEach { (bucket, tasks) ->
                     val maximized = bucketMaximizeState[bucket] ?: true
