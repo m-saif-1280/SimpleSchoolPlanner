@@ -82,7 +82,7 @@ fun MainPage(
 
                     item(key = "header_${bucket.name}") {
                         MinimizableGroupHeader(
-                            title = bucket.name,
+                            title = bucket.displayName,
                             maximized = maximized,
                             onClick = {
                                 val current = bucketMaximizeState[bucket] ?: true

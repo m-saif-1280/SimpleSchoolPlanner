@@ -6,5 +6,12 @@ enum class DueBucket {
     Tomorrow,
     ThisWeek,
     Later,
-    NoDueDate
+    NoDueDate;
+
+    val displayName: String get() = this
+        .name
+        .fold(initial = "") { buf, ch ->
+            if (ch.isLowerCase() && buf.isNotEmpty()) "$buf ${ch.lowercase()}"
+            else buf + ch
+        }
 }
