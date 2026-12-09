@@ -49,7 +49,7 @@ fun MainPage(
 ) {
     val homeworks by hwViewModel.homework.collectAsStateWithLifecycle()
     val bucketedHomeworks = bucketTasksByDueDate(homeworks)
-    var bucketMaximizeState: MutableMap<DueBucket, Boolean> by remember { mutableStateMapOf() }
+    val bucketMaximizeState: MutableMap<DueBucket, Boolean> = remember { mutableStateMapOf() }
 
     Column(modifier = modifier.padding(horizontal = 16.dp)) {
         Text(
