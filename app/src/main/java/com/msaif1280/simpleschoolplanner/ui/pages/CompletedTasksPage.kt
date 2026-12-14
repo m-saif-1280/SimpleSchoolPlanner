@@ -1,7 +1,9 @@
 package com.msaif1280.simpleschoolplanner.ui.pages
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -16,9 +18,11 @@ import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 
 @Composable
 fun CompletedTasksPage(
+    onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     hwViewModel: HomeworkViewModel = viewModel()
 ) {
+    BackHandler(onBack = onNavigateBack)
     val homeworks by hwViewModel.doneTasks.collectAsState()
 
     LazyColumn(
@@ -29,7 +33,8 @@ fun CompletedTasksPage(
             HomeworkItem(
                 homework = hw,
                 onSingleClick = { hwViewModel.edit(hw.copy(isDone = it)) },
-                onLongClick = {}
+                onLongClick = {},
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

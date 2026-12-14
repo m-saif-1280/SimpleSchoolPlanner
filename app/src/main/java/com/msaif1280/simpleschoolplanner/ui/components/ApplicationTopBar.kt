@@ -39,11 +39,7 @@ fun ApplicationTopBar(
                 onDismissRequest = { menuExpanded = false }
             ) {
                 DropdownMenuItem(
-                    text = { Text("Delete Completed Tasks") },
-                    leadingIcon = { Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = null
-                    ) },
+                    text = { Text("Completed Tasks") },
                     onClick = { onDeleteCompletedTasks(); menuExpanded = false }
                 )
             }

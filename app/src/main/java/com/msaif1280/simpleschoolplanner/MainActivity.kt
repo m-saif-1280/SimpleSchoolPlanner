@@ -5,31 +5,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
@@ -39,6 +25,7 @@ import com.msaif1280.simpleschoolplanner.ui.components.AppFAB
 import com.msaif1280.simpleschoolplanner.ui.components.ApplicationTopBar
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
 import com.msaif1280.simpleschoolplanner.ui.dialogs.DeleteCompletedTasksDialog
+import com.msaif1280.simpleschoolplanner.ui.pages.CompletedTasksPage
 import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
@@ -69,20 +56,13 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
                 var addingNewHomework by remember { mutableStateOf(false) }
                 var deletingCompletedTasksDialog by remember { mutableStateOf(false) }
+                var completedTasksPage by remember { mutableStateOf(false) }
                 var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
 
                 Scaffold(
                     topBar = { ApplicationTopBar(
                         onDeleteCompletedTasks = {
-                            if (hwViewModel.countTasks { isDone } > 0) {
-                                deletingCompletedTasksDialog = true
-                            } else {
-                                coroutineScope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        message = "No completed tasks to delete"
-                                    )
-                                }
-                            }
+                            completedTasksPage = true
                         }
                     ) },
                     modifier = Modifier.fillMaxSize(),
@@ -99,17 +79,27 @@ class MainActivity : ComponentActivity() {
                     ) },
                     snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
                 ) { innerPadding ->
-                    MainPage(
-                        modifier = Modifier.padding(innerPadding),
-                        hwViewModel = hwViewModel,
-                        onHomeworkItemLongClick = { selectedHwForEdit = it },
-                        onDeleteHomework = { task ->
-                            hwViewModel.delete(task.id)
-                            coroutineScope.launch { snackbarHostState.showSnackbar(
-                                message = "Deleted ${task.taskType.name.lowercase()} '${task.title}'"
-                            ) }
-                        }
-                    )
+                    if (completedTasksPage) {
+                        CompletedTasksPage(
+                            onNavigateBack = { completedTasksPage = false },
+                            modifier = Modifier.padding(innerPadding),
+                            hwViewModel = hwViewModel
+                        )
+                    } else {
+                        MainPage(
+                            modifier = Modifier.padding(innerPadding),
+                            hwViewModel = hwViewModel,
+                            onHomeworkItemLongClick = { selectedHwForEdit = it },
+                            onDeleteHomework = { task ->
+                                hwViewModel.delete(task.id)
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        message = "Deleted ${task.taskType.name.lowercase()} '${task.title}'"
+                                    )
+                                }
+                            }
+                        )
+                    }
 
                     val editedHw = selectedHwForEdit
                     if (addingNewHomework) {
