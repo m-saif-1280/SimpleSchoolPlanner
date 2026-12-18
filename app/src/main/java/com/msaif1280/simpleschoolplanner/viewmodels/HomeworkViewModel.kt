@@ -7,13 +7,11 @@ import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.TaskType
 import com.msaif1280.simpleschoolplanner.data.db.TaskDao
 import com.msaif1280.simpleschoolplanner.data.db.TaskEntity
+import com.msaif1280.simpleschoolplanner.util.isPastToday
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.ZoneId
 
 class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
     val homework: StateFlow<List<Task>> = taskDao
@@ -28,19 +26,9 @@ class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
     val doneTasks = taskDao
         .getAllTasks()
         .map { entities -> entities
-            .map {it.toTask()}
-            .filter { task ->
-                val dueDate = task.dueAt?.let {
-                    Instant
-                        .ofEpochMilli(it)
-                        .atZone(ZoneId.systemDefault())
-                        .toLocalDate()
-                }
-                val today = Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()
-
-                (dueDate != null
-                        && task.taskType == TaskType.Exam && dueDate.isBefore(today))
-                        || task.isDone
+            .map { it.toTask() }
+            .filter {
+                (it.taskType == TaskType.Exam && it.isPastToday()) || it.isDone
             }
         }
         .stateIn(

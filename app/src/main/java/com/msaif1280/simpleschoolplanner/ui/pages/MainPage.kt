@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,12 +32,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.msaif1280.simpleschoolplanner.data.DueBucket
 import com.msaif1280.simpleschoolplanner.data.Task
+import com.msaif1280.simpleschoolplanner.data.TaskType
+import com.msaif1280.simpleschoolplanner.util.isPastToday
 import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
 import com.msaif1280.simpleschoolplanner.ui.components.MinimizableGroupHeader
 import com.msaif1280.simpleschoolplanner.util.bucketTasksByDueDate
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
-import kotlin.collections.getValue
-import kotlin.collections.setValue
 
 @Composable
 fun MainPage(
@@ -48,7 +47,9 @@ fun MainPage(
     hwViewModel: HomeworkViewModel = viewModel(),
 ) {
     val homeworks by hwViewModel.homework.collectAsStateWithLifecycle()
-    val bucketedHomeworks = bucketTasksByDueDate(homeworks)
+    val bucketedHomeworks = bucketTasksByDueDate(homeworks
+        .filter { !(it.taskType == TaskType.Exam && it.isPastToday()) && !it.isDone }
+    )
     val bucketMaximizeState: MutableMap<DueBucket, Boolean> = remember { mutableStateMapOf() }
 
     Column(modifier = modifier.padding(horizontal = 16.dp)) {
@@ -60,7 +61,7 @@ fun MainPage(
 
         Spacer(Modifier.size(16.dp))
 
-        if (homeworks.isEmpty()) {
+        if (bucketedHomeworks.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
