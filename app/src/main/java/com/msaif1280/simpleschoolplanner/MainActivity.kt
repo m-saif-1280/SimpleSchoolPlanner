@@ -55,7 +55,6 @@ class MainActivity : ComponentActivity() {
                 val coroutineScope = rememberCoroutineScope()
                 val snackbarHostState = remember { SnackbarHostState() }
                 var addingNewHomework by remember { mutableStateOf(false) }
-                var deletingCompletedTasksDialog by remember { mutableStateOf(false) }
                 var completedTasksPage by remember { mutableStateOf(false) }
                 var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
 
@@ -124,16 +123,6 @@ class MainActivity : ComponentActivity() {
                                 selectedHwForEdit = null
                             },
                             initialHw = editedHw
-                        )
-                    }
-
-                    if (deletingCompletedTasksDialog) {
-                        DeleteCompletedTasksDialog(
-                            onDismissRequest = { deletingCompletedTasksDialog = false },
-                            onCompleteRequest = {
-                                hwViewModel.deleteCompleted()
-                                deletingCompletedTasksDialog = false
-                            }
                         )
                     }
                 }
