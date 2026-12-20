@@ -27,22 +27,7 @@ fun ApplicationTopBar(
     TopAppBar(
         title = { Text("Simple School Planner") },
         actions = {
-            IconButton(onClick = { menuExpanded = true }) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = "More options"
-                )
-            }
 
-            DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text("Completed Tasks") },
-                    onClick = { onDeleteCompletedTasks(); menuExpanded = false }
-                )
-            }
         }
     )
 }
