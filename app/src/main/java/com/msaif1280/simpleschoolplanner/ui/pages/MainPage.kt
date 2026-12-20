@@ -61,7 +61,7 @@ fun MainPage(
         .filter { !(it.taskType == TaskType.Exam && it.isPastToday()) && !it.isDone }
     )
     val bucketMaximizeState: MutableMap<DueBucket, Boolean> = remember { mutableStateMapOf() }
-    var appBarMenuExpanded by remember { mutableStateOf(true) }
+    var appBarMenuExpanded by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
