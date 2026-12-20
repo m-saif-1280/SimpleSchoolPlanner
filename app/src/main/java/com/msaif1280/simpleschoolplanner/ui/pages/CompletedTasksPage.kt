@@ -2,6 +2,7 @@ package com.msaif1280.simpleschoolplanner.ui.pages
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,12 +22,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.msaif1280.simpleschoolplanner.data.TaskType
 import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
 import com.msaif1280.simpleschoolplanner.ui.dialogs.DeleteCompletedTasksDialog
+import com.msaif1280.simpleschoolplanner.util.isPastToday
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 
 @Composable
@@ -50,29 +55,43 @@ fun CompletedTasksPage(
             fontWeight = FontWeight.SemiBold
         )
 
-        Button(
-            modifier = Modifier
-                .height(48.dp)
-                .fillMaxWidth(),
-            onClick = { deletingCompletedTasksDialog = true },
-            shape = MaterialTheme.shapes.small,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer
-            )
-        ) { Text("Delete completed tasks") }
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            items(homeworks, key = { it.id }) { hw ->
-                HomeworkItem(
-                    homework = hw,
-                    onSingleClick = { hwViewModel.edit(hw.copy(isDone = it)) },
-                    onLongClick = {},
-                    modifier = Modifier.fillMaxWidth()
+        if (hwViewModel.countTasks { (taskType == TaskType.Exam && isPastToday()) || isDone } < 1) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "Nothing to show",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center
                 )
+            }
+        } else {
+            Button(
+                modifier = Modifier
+                    .height(48.dp)
+                    .fillMaxWidth(),
+                onClick = { deletingCompletedTasksDialog = true },
+                shape = MaterialTheme.shapes.small,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                )
+            ) { Text("Delete completed tasks") }
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                items(homeworks, key = { it.id }) { hw ->
+                    HomeworkItem(
+                        homework = hw,
+                        onSingleClick = { hwViewModel.edit(hw.copy(isDone = it)) },
+                        onLongClick = {},
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }
