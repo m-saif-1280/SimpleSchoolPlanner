@@ -3,14 +3,11 @@ package com.msaif1280.simpleschoolplanner.ui.pages
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -35,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,7 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.msaif1280.simpleschoolplanner.data.DueBucket
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.TaskType
-import com.msaif1280.simpleschoolplanner.ui.components.AppFAB
+import com.msaif1280.simpleschoolplanner.ui.components.TaskListFAB
 import com.msaif1280.simpleschoolplanner.util.isPastToday
 import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
 import com.msaif1280.simpleschoolplanner.ui.components.MinimizableGroupHeader
@@ -90,7 +86,7 @@ fun MainPage(
                 }
             }
         ) },
-        floatingActionButton = { AppFAB(
+        floatingActionButton = { TaskListFAB(
             onDebugButtonClick = {
                 hwViewModel.add(
                     title = "Test homework",
