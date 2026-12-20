@@ -7,10 +7,12 @@ import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.TaskType
 import com.msaif1280.simpleschoolplanner.data.db.TaskDao
 import com.msaif1280.simpleschoolplanner.data.db.TaskEntity
+import com.msaif1280.simpleschoolplanner.util.isPastToday
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
 
 class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
     val homework: StateFlow<List<Task>> = taskDao
@@ -21,6 +23,21 @@ class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    val doneTasks = taskDao
+        .getAllTasks()
+        .map { entities -> entities
+            .map { it.toTask() }
+            .filter {
+                (it.taskType == TaskType.Exam && it.isPastToday()) || it.isDone
+            }
+        }
+        .stateIn(
+            scope = this.viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
 
     fun add(
         title: String,
@@ -48,7 +65,9 @@ class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
         taskDao.updateTask(TaskEntity(newHomework))
     }
 
-    fun deleteCompleted() = this.viewModelScope.launch { taskDao.deleteCompletedTasks() }
+    fun deleteCompleted() = this.viewModelScope.launch {
+        taskDao.deleteCompletedTasks(nowInstantEpoch = Instant.now().toEpochMilli())
+    }
 
     /**
      * Count the number of tasks that satisfy a predicate
