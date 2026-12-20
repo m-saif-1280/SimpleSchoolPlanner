@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
 
 class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
     val homework: StateFlow<List<Task>> = taskDao
@@ -64,7 +65,9 @@ class HomeworkViewModel(private val taskDao: TaskDao) : ViewModel() {
         taskDao.updateTask(TaskEntity(newHomework))
     }
 
-    fun deleteCompleted() = this.viewModelScope.launch { taskDao.deleteCompletedTasks() }
+    fun deleteCompleted() = this.viewModelScope.launch {
+        taskDao.deleteCompletedTasks(nowInstantEpoch = Instant.now().toEpochMilli())
+    }
 
     /**
      * Count the number of tasks that satisfy a predicate
