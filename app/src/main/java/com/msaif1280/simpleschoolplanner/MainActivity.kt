@@ -57,11 +57,15 @@ class MainActivity : ComponentActivity() {
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+                    topBar = {},
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                 ) { innerPadding ->
                     if (completedTasksPage) {
                         CompletedTasksPage(
                             onNavigateBack = { completedTasksPage = false },
-                            modifier = Modifier.padding(innerPadding),
+                            modifier = Modifier
+                                .consumeWindowInsets(innerPadding)
+                                .padding(innerPadding),
                             hwViewModel = hwViewModel
                         )
                     } else {
