@@ -60,19 +60,17 @@ class MainActivity : ComponentActivity() {
                     topBar = {},
                     snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                 ) { innerPadding ->
+                    val paddedModifier = Modifier.consumeWindowInsets(innerPadding).padding(innerPadding)
+
                     if (completedTasksPage) {
                         CompletedTasksPage(
                             onNavigateBack = { completedTasksPage = false },
-                            modifier = Modifier
-                                .consumeWindowInsets(innerPadding)
-                                .padding(innerPadding),
+                            modifier = paddedModifier,
                             hwViewModel = hwViewModel
                         )
                     } else {
                         MainPage(
-                            modifier = Modifier
-                                .consumeWindowInsets(innerPadding)
-                                .padding(innerPadding),
+                            modifier = paddedModifier,
                             hwViewModel = hwViewModel,
                             onHomeworkItemLongClick = { selectedHwForEdit = it },
                             onDeleteHomework = { task ->
