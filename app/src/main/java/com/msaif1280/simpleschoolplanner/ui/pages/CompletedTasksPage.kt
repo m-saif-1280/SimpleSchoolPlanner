@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,10 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.msaif1280.simpleschoolplanner.data.TaskType
 import com.msaif1280.simpleschoolplanner.ui.components.HomeworkItem
 import com.msaif1280.simpleschoolplanner.ui.dialogs.DeleteCompletedTasksDialog
-import com.msaif1280.simpleschoolplanner.util.isPastToday
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 
 @Composable
@@ -47,9 +44,7 @@ fun CompletedTasksPage(
     BackHandler(onBack = onNavigateBack)
 
     val homeworks by hwViewModel.doneTasks.collectAsState()
-    val isNoOfCompletedTasksZero by remember { derivedStateOf {
-        hwViewModel.countTasks { (taskType == TaskType.Exam && isPastToday()) || isDone } < 1
-    } }
+    val completedTasksCount = remember(homeworks) { homeworks.count() }
     var deletingCompletedTasksDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -66,21 +61,23 @@ fun CompletedTasksPage(
             }
         ) },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { deletingCompletedTasksDialog = true },
-                containerColor = MaterialTheme.colorScheme.errorContainer
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete Completed Tasks"
-                )
+            if (completedTasksCount > 0) {
+                FloatingActionButton(
+                    onClick = { deletingCompletedTasksDialog = true },
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete Completed Tasks"
+                    )
+                }
             }
         },
     ) { innerPadding ->
         val totalPadding = innerPadding + PaddingValues(horizontal = 16.dp)
 
         Box(modifier = Modifier.padding(paddingValues = totalPadding)) {
-            if (isNoOfCompletedTasksZero) {
+            if (completedTasksCount < 1) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
