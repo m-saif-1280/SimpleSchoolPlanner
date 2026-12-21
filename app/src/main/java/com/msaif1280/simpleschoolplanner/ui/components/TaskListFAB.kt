@@ -13,10 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import com.msaif1280.simpleschoolplanner.BuildConfig
-import kotlin.random.Random
 
 @Composable
-fun AppFAB(
+fun TaskListFAB(
     onDebugButtonClick: () -> Unit,
     onFABClick: () -> Unit
 ) {

@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -21,17 +22,13 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.db.TaskDatabase
-import com.msaif1280.simpleschoolplanner.ui.components.AppFAB
-import com.msaif1280.simpleschoolplanner.ui.components.ApplicationTopBar
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
-import com.msaif1280.simpleschoolplanner.ui.dialogs.DeleteCompletedTasksDialog
 import com.msaif1280.simpleschoolplanner.ui.pages.CompletedTasksPage
 import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
 import com.msaif1280.simpleschoolplanner.ui.theme.SimpleSchoolPlannerTheme
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 import kotlinx.coroutines.launch
 import kotlin.getValue
-import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
     private val hwDb by lazy {
@@ -59,34 +56,21 @@ class MainActivity : ComponentActivity() {
                 var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
 
                 Scaffold(
-                    topBar = { ApplicationTopBar(
-                        onDeleteCompletedTasks = {
-                            completedTasksPage = true
-                        }
-                    ) },
                     modifier = Modifier.fillMaxSize(),
-                    floatingActionButton = { AppFAB(
-                        onDebugButtonClick = {
-                            hwViewModel.add(
-                                title = "Test homework",
-                                subjectId = Random
-                                    .nextInt(0, 6)
-                                    .takeUnless { it == 0 }
-                            )
-                        },
-                        onFABClick = { addingNewHomework = true }
-                    ) },
-                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+                    topBar = {},
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                 ) { innerPadding ->
+                    val paddedModifier = Modifier.consumeWindowInsets(innerPadding).padding(innerPadding)
+
                     if (completedTasksPage) {
                         CompletedTasksPage(
                             onNavigateBack = { completedTasksPage = false },
-                            modifier = Modifier.padding(innerPadding),
+                            modifier = paddedModifier,
                             hwViewModel = hwViewModel
                         )
                     } else {
                         MainPage(
-                            modifier = Modifier.padding(innerPadding),
+                            modifier = paddedModifier,
                             hwViewModel = hwViewModel,
                             onHomeworkItemLongClick = { selectedHwForEdit = it },
                             onDeleteHomework = { task ->
@@ -96,7 +80,9 @@ class MainActivity : ComponentActivity() {
                                         message = "Deleted ${task.taskType.name.lowercase()} '${task.title}'"
                                     )
                                 }
-                            }
+                            },
+                            onFABClick = { addingNewHomework = true },
+                            navigateToCompletedTasks = { completedTasksPage = true }
                         )
                     }
 
