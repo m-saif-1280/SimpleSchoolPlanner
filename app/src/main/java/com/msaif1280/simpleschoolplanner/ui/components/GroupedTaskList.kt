@@ -35,7 +35,8 @@ fun GroupedTaskList(
     onDeleteTask: (Task) -> Unit,
     onTaskSingleClick: (Task, Boolean) -> Unit,
     onTaskLongClick: (Task) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    swipeToDeleteEnabled: Boolean = true
 ) {
     val bucketedHomeworks = bucketTasksByDueDate(homeworks
         .filter { !(it.taskType == TaskType.Exam && it.isPastToday()) && !it.isDone }
@@ -75,37 +76,38 @@ fun GroupedTaskList(
                     if (maximized) {
                         items(items = tasks, key = { hw -> hw.id }) { hw ->
                             val dismissState = rememberSwipeToDismissBoxState()
+                            @Composable fun taskItem() = HomeworkItem(
+                                homework = hw,
+                                onSingleClick = { onTaskSingleClick(hw, it) },
+                                onLongClick = { onTaskLongClick(hw) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
 
-                            SwipeToDismissBox(
-                                state = dismissState,
-                                enableDismissFromEndToStart = false,
-                                onDismiss = { onDeleteTask(hw) },
-                                backgroundContent = {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .clip(MaterialTheme.shapes.medium)
-                                            .background(MaterialTheme.colorScheme.errorContainer),
-                                        contentAlignment = Alignment.CenterStart
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Delete,
-                                            contentDescription = "Delete homework",
-                                            modifier = Modifier.padding(start = 16.dp)
-                                        )
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.medium)
-                            ) {
-                                HomeworkItem(
-                                    homework = hw,
-                                    onSingleClick = { onTaskSingleClick(hw, it) },
-                                    onLongClick = { onTaskLongClick(hw) },
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
+                            if (swipeToDeleteEnabled) {
+                                SwipeToDismissBox(
+                                    state = dismissState,
+                                    enableDismissFromEndToStart = false,
+                                    onDismiss = { onDeleteTask(hw) },
+                                    backgroundContent = {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .clip(MaterialTheme.shapes.medium)
+                                                .background(MaterialTheme.colorScheme.errorContainer),
+                                            contentAlignment = Alignment.CenterStart
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Delete,
+                                                contentDescription = "Delete homework",
+                                                modifier = Modifier.padding(start = 16.dp)
+                                            )
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(MaterialTheme.shapes.medium)
+                                ) { taskItem() }
+                            } else { taskItem() }
                         }
                     }
                 }
