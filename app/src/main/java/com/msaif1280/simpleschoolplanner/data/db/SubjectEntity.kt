@@ -10,7 +10,7 @@ import com.msaif1280.simpleschoolplanner.data.Subject
 
 @Entity(tableName = "subjects")
 data class SubjectEntity (
-    @PrimaryKey(autoGenerate = true) val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,
     val color: Long
 ) {
