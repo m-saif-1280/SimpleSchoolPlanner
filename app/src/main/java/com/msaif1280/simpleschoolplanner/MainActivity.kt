@@ -51,13 +51,10 @@ class MainActivity : ComponentActivity() {
             SimpleSchoolPlannerTheme {
                 val coroutineScope = rememberCoroutineScope()
                 val snackbarHostState = remember { SnackbarHostState() }
-                var addingNewHomework by remember { mutableStateOf(false) }
                 var completedTasksPage by remember { mutableStateOf(false) }
-                var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
-                    topBar = {},
                     snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                 ) { innerPadding ->
                     val paddedModifier = Modifier.consumeWindowInsets(innerPadding).padding(innerPadding)
@@ -72,7 +69,6 @@ class MainActivity : ComponentActivity() {
                         MainPage(
                             modifier = paddedModifier,
                             hwViewModel = hwViewModel,
-                            onHomeworkItemLongClick = { selectedHwForEdit = it },
                             onDeleteHomework = { task ->
                                 hwViewModel.delete(task.id)
                                 coroutineScope.launch {
@@ -81,34 +77,7 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                             },
-                            onFABClick = { addingNewHomework = true },
                             navigateToCompletedTasks = { completedTasksPage = true }
-                        )
-                    }
-
-                    val editedHw = selectedHwForEdit
-                    if (addingNewHomework) {
-                        AddOrEditHomeworkDialog(
-                            onDismissRequest = { addingNewHomework = false },
-                            onCompleteRequest = { title, subjectId, isDone, taskType, dueAt ->
-                                hwViewModel.add(title, subjectId, isDone, taskType, dueAt)
-                                addingNewHomework = false
-                            }
-                        )
-                    } else if (editedHw != null) {
-                        AddOrEditHomeworkDialog(
-                            onDismissRequest = { selectedHwForEdit = null },
-                            onCompleteRequest = { title, subjectId, isDone, taskType, dueAt ->
-                                hwViewModel.edit(editedHw.copy(
-                                    title = title,
-                                    subjectId = subjectId,
-                                    isDone = isDone,
-                                    taskType = taskType,
-                                    dueAt = dueAt
-                                ))
-                                selectedHwForEdit = null
-                            },
-                            initialHw = editedHw
                         )
                     }
                 }

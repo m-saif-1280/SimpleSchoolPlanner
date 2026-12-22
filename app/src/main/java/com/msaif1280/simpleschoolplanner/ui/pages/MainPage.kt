@@ -25,20 +25,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.ui.components.GroupedTaskList
 import com.msaif1280.simpleschoolplanner.ui.components.TaskListFAB
+import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
 import com.msaif1280.simpleschoolplanner.viewmodels.HomeworkViewModel
 import kotlin.random.Random
 
 @Composable
 fun MainPage(
     modifier: Modifier = Modifier,
-    onHomeworkItemLongClick: (Task) -> Unit,
     onDeleteHomework: (Task) -> Unit,
-    onFABClick: () -> Unit,
     navigateToCompletedTasks: () -> Unit,
     hwViewModel: HomeworkViewModel = viewModel(),
 ) {
     val homeworks by hwViewModel.homework.collectAsStateWithLifecycle()
     var appBarMenuExpanded by remember { mutableStateOf(false) }
+    var selectedHwForEdit: Task? by remember { mutableStateOf(null) }
+    var addingNewHomework by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -72,7 +73,7 @@ fun MainPage(
                         .takeUnless { it == 0 }
                 )
             },
-            onFABClick = onFABClick
+            onFABClick = { addingNewHomework = true }
         ) },
     ) { innerPadding ->
         val totalPadding = innerPadding + PaddingValues(horizontal = 16.dp)
@@ -81,8 +82,34 @@ fun MainPage(
             homeworks = homeworks,
             onDeleteTask = onDeleteHomework,
             onTaskSingleClick = { task, newIsDone -> hwViewModel.toggleDone(task.id, newIsDone) },
-            onTaskLongClick = onHomeworkItemLongClick,
+            onTaskLongClick = { selectedHwForEdit = it },
             modifier = Modifier.fillMaxSize().padding(totalPadding)
+        )
+    }
+
+    val editedHw = selectedHwForEdit // Needed for smart cast to work
+    if (addingNewHomework) {
+        AddOrEditHomeworkDialog(
+            onDismissRequest = { addingNewHomework = false },
+            onCompleteRequest = { title, subjectId, isDone, taskType, dueAt ->
+                hwViewModel.add(title, subjectId, isDone, taskType, dueAt)
+                addingNewHomework = false
+            }
+        )
+    } else if (editedHw != null) {
+        AddOrEditHomeworkDialog(
+            onDismissRequest = { selectedHwForEdit = null },
+            onCompleteRequest = { title, subjectId, isDone, taskType, dueAt ->
+                hwViewModel.edit(editedHw.copy(
+                    title = title,
+                    subjectId = subjectId,
+                    isDone = isDone,
+                    taskType = taskType,
+                    dueAt = dueAt
+                ))
+                selectedHwForEdit = null
+            },
+            initialHw = editedHw
         )
     }
 }
