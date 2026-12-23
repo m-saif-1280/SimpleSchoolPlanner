@@ -22,6 +22,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import com.msaif1280.simpleschoolplanner.data.Task
 import com.msaif1280.simpleschoolplanner.data.db.TaskDatabase
+import com.msaif1280.simpleschoolplanner.nav.Pages
 import com.msaif1280.simpleschoolplanner.ui.dialogs.AddOrEditHomeworkDialog
 import com.msaif1280.simpleschoolplanner.ui.pages.CompletedTasksPage
 import com.msaif1280.simpleschoolplanner.ui.pages.MainPage
@@ -51,7 +52,7 @@ class MainActivity : ComponentActivity() {
             SimpleSchoolPlannerTheme {
                 val coroutineScope = rememberCoroutineScope()
                 val snackbarHostState = remember { SnackbarHostState() }
-                var completedTasksPage by remember { mutableStateOf(false) }
+                var currentPage: Pages by remember { mutableStateOf(Pages.Tasks.Main) }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -59,14 +60,8 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     val paddedModifier = Modifier.consumeWindowInsets(innerPadding).padding(innerPadding)
 
-                    if (completedTasksPage) {
-                        CompletedTasksPage(
-                            onNavigateBack = { completedTasksPage = false },
-                            modifier = paddedModifier,
-                            hwViewModel = hwViewModel
-                        )
-                    } else {
-                        MainPage(
+                    when (currentPage) {
+                        Pages.Tasks.Main -> MainPage(
                             modifier = paddedModifier,
                             hwViewModel = hwViewModel,
                             onDeleteHomework = { task ->
@@ -77,8 +72,14 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                             },
-                            navigateToCompletedTasks = { completedTasksPage = true }
+                            navigateToCompletedTasks = { currentPage = Pages.Tasks.Completed }
                         )
+                        Pages.Tasks.Completed -> CompletedTasksPage(
+                            onNavigateBack = { currentPage = Pages.Tasks.Main },
+                            modifier = paddedModifier,
+                            hwViewModel = hwViewModel
+                        )
+                        else -> {}
                     }
                 }
             }
